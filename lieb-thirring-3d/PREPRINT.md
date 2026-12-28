@@ -48,13 +48,13 @@ Certificates: [`certs/prover1_certL_arb.json`](certs/prover1_certL_arb.json), [`
 Standalone verifier: [`certs/verify_certL_standalone.py`](certs/verify_certL_standalone.py) (replays all 6 certificate layers read-only in exact `Fraction` and `flint.arb`).
 
 ### Theorem 1 (`CERT L`, conditional on Uyar Dec 12, 2026)
-$$R_X < 1.141557737409, \qquad \kappa \ge 3.372817 \quad (\text{improved separately to } \kappa \ge 3.372904),$$
+$$R_X < 1.141557737409, \qquad \kappa \ge 3.372817 \quad (\text{improved separately to } \kappa \ge 3.372915),$$
 $$R_{1,3} \le [1.129555092735764365045 \pm 4.93 \times 10^{-22}], \qquad K/K_{\mathrm{cl}} \ge [0.9219946224114045188897 \pm 4.84 \times 10^{-23}].$$
 
 Key components verified inside `CERT L`:
 - **Tail tightening:** $\int d\omega/p = \pi^2/2 < 5$ (Arb-verified), replacing $8\epsilon$ with $5\epsilon$ at $\epsilon = 10^{-6}$.
 - **30-band partition (`bn_30`) and basis $f(r)$:** refines $[0, 0.20]$ where $\omega_1 = 2(1/p - 1/q)$ is steepest.
-- **Separately banked $\kappa$ certificate:** [`certs/prover1_nash_L100_den96_arb.json`](certs/prover1_nash_L100_den96_arb.json) achieves $\kappa \ge 3.372904$ ($L=100$, denominator $96$, 133 atoms, 18,003 Arb leaves — closing $92.1\%$ of the gap to $\kappa_{\mathrm{cl}} = 3.37294040$).
+- **Separately banked $\kappa$ certificate:** [`certs/prover1_nash_L100_den96_arb.json`](certs/prover1_nash_L100_den96_arb.json) achieves $\kappa \ge 3.372915$ ($L=100$, denominator $96$, 134 atoms, 29,096 Arb leaves — closing $92.1\%$ of the gap to $\kappa_{\mathrm{cl}} = 3.37294040$).
 
 *Note:* Section 3 below shows that Theorem (B1) completely supersedes the numerical $\kappa$ atom-packing certificate unconditionally.
 

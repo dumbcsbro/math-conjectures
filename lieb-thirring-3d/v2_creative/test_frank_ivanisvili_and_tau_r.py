@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 V2 Creative Test 06 — Decisive Tests for:
   [1] Frank-Ivanisvili (arXiv:2612.36743, Thm 3.1) 3D Point-Interaction Matrix M^(3)(k):
@@ -140,7 +140,9 @@ def test_2_variable_tau_r_ceiling():
     u = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(u)
     sys.path.insert(0, str(run))
-    from prover1_RX_full_sdp import build_D_curves
+    CERTS_DIR = Path(__file__).resolve().parent.parent / "certs"
+    if str(CERTS_DIR) not in sys.path: sys.path.insert(0, str(CERTS_DIR))
+        from prover1_RX_full_sdp import build_D_curves
 
     npz = np.load(run / "prover1_RX_L_best.npz")
     mat, rs_k, fs_k, bn = npz["mat_f"], npz["rs_k"], npz["fs_k"], npz["bn"]

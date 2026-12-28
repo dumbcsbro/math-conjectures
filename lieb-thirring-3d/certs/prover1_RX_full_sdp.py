@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Prover 1 — Exact Global CLARABEL SDP for Uyar §2.1–2.4 (Jointly Optimizing ALL Variables!):
   Simultaneously optimizes:
@@ -15,7 +15,7 @@ Step 3: Test finer bands (15 -> 24 bands) & check exact 1473-panel Bernstein R_X
 """
 
 from __future__ import annotations
-
+import os
 import importlib.util
 import json
 import math
@@ -27,7 +27,7 @@ from pathlib import Path
 import cvxpy as cp
 import numpy as np
 
-VERIFY_PATH = Path(r"C:\Users\tanma\.gemini\antigravity-cli\brain\de94da66-7500-4d69-981f-eda4cb79901d\scratch\papers\uyar_2026\artifacts\verify_r3.py")
+VERIFY_PATH = Path(os.environ.get("UYAR_VERIFY_R3", Path(__file__).resolve().parent / "uyar_verify_r3.py"))
 OUT_PATH = Path(__file__).with_suffix(".json")
 
 

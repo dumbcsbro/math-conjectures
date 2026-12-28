@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 ROUTE A — Non-Homogeneous Angular Weights (Frank-Ivanisvili Sec. 10 "Own Pole" Transfer)
 Testing TWO concrete, non-grind structural upgrades to Uyar's R_X angular channel:
@@ -29,6 +29,8 @@ spec = importlib.util.spec_from_file_location("verify_r3", str(VPATH))
 u = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(u)
 sys.path.insert(0, str(RUN))
+CERTS_DIR = Path(__file__).resolve().parent.parent / "certs"
+if str(CERTS_DIR) not in sys.path: sys.path.insert(0, str(CERTS_DIR))
 from prover1_RX_full_sdp import build_D_curves
 
 
