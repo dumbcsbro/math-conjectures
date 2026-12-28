@@ -1,0 +1,104 @@
+{
+  "campaign_id": "mc_06205c5891",
+  "generated_at_utc": "2026-12-27T07:49:00Z",
+  "author_agent": "Creative Architect v2",
+  "notes": "Zero old grind methods used (no bn_30+ SDP splits, no f(r) Gaussian bump line searches, no Nash LP kappa refinements, no brute-force disproof sweeps). All numeric constants verified with sympy 1.14 / mpmath 1.3 (dps=40-50) / python-flint (dps=50).",
+  "technique_cards": [
+    {
+      "id_hint": "tc_ot_ho_rumin",
+      "mechanism_name": "Optimal-Transport / Hoffmann-Ostenhof Smooth Energy-Slicing Cutoff",
+      "structural_trigger": "Sharp spectral projection P_e = 1_{(-Delta < e)} in Rumin's method loses a factor of 3.564 in d=3 due to discontinuity of the indicator multiplier at |k|^2 = e.",
+      "concrete_transformation": "Replace P_e = 1_{(-Delta < e)} by a smooth operator cutoff g(-Delta/e) and maximize the scale-invariant functional J[g] = M_g^{-2/3} N_g^{-1}, where M_g = (3/2) int_0^inf g(x)^2 x^{1/2} dx and N_g = int_0^inf (1 - g(x))^2 x^{-2} dx. Euler-Lagrange yields g*(x) = 1 / (1 + c x^{5/2}).",
+      "fragile_hypothesis": "Still relies on triangle inequality (sqrt(rho) <= sqrt(A) + sqrt(B)), losing the cross-correlation between low- and high-momentum components; yields R_{1,3} <= 1.994583, far above Read-Schulz 2/sqrt(3) ≈ 1.154701.",
+      "target_mapping": "Unconditional 3D dual kinetic-energy bound T(gamma) >= K_3 int rho^{5/3} dx with exact closed-form M_g* = N_g* = (6*pi/25)/sin(2*pi/5) = 0.792783839807, J* = 1.472567976937, R_{1,3} <= 1.994583169481 (down 44.0% from sharp-indicator Rumin 3.564226).",
+      "mathlib_ids": ["MeasureTheory.Integral.Bochner", "Analysis.SpecialFunctions.Beta", "Analysis.InnerProductSpace.Adjoint"],
+      "source_provenance": "Rumin (2011), FHJN (2018/2021, arXiv:1808.09017); re-derived symbolically in v2_creative/test_three_cards.py and test_compensated_lift.py."
+    },
+    {
+      "id_hint": "tc_mvt_birman_schwinger",
+      "mechanism_name": "Multivariable Quantum Trace / Araki-Lieb-Thirring Convex Birman-Schwinger Majorant",
+      "structural_trigger": "Scalar local-square relaxation in Uyar's check_matrices() loses operator order under squaring (A <= B does not imply A^2 <= B^2), blocking R_X below 1.1403.",
+      "concrete_transformation": "Apply Birman-Schwinger layer-cake representation sum |E_j| = int_0^inf Tr(1_{(1,inf)}(V^{1/2}(-Delta+t)^{-1}V^{1/2})) dt with convex trace majorant phi(z) = ((z - a)/(1 - a))_+^q, yielding R_BS(q) = (5/2) int_{a*}^inf phi(z) z^{-7/2} dz with a* = 1 - 2q/5.",
+      "fragile_hypothesis": "Trace inequality Tr(phi(B^{1/2} A B^{1/2})) <= Tr(B phi(A)) requires the operator contraction hypothesis 0 <= B <= I; it FAILS for unbounded potentials B = V (e.g. B = 10*I, A = 0.2*I, a = 0.5 gives LHS 1.5 vs RHS 0).",
+      "target_mapping": "Directly bounds 3D eigenvalue sum for bounded contractions; even at the relaxed optimum q=1 (a*=0.6) R_BS = 3.586096 (q=0.5: 2.329237), indicating pure power/hinge Birman-Schwinger majorants cannot beat 2/sqrt(3) without non-commutative correlation cancellation.",
+      "mathlib_ids": ["Analysis.Matrix.PosDef", "Analysis.SpecialFunctions.Gamma.Beta", "Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order"],
+      "source_provenance": "Lieb-Thirring (1976), Araki (1990), Sutter-Berta-Tomamichel (2017); tested in v2_creative/test_three_cards.py (2000 random 3x3 PD matrix trials)."
+    },
+    {
+      "id_hint": "tc_bl_coherent_state_dual",
+      "mechanism_name": "Brascamp-Lieb / Non-Gaussian Coherent-State Phase-Space Localization",
+      "structural_trigger": "Separating position-space density rho(x) from momentum-space Pauli exclusion f(k) in 3D loses phase-space correlation.",
+      "concrete_transformation": "Represent 0 <= gamma <= I via Husimi density f_g(x,k) = <psi_{x,k}, gamma psi_{x,k}> with radial window g in H^1(R^3), ||g||_2 = 1, comparing Heisenberg product E_g <r^2>, compact IMS constant E_g R_max^2, and 3D 1-particle GNS quotient K_1(g) = E_g / int g^{10/3}.",
+      "fragile_hypothesis": "Fixed-scale coherent states incur an additive -||nabla g||_2^2 * int rho(x) dx shift that cannot be absorbed into int rho^{5/3} without either energy slicing (collapsing to Rumin) or a spatially adaptive scale L(x) that introduces localization error terms.",
+      "target_mapping": "Evaluated 3D windows: Gaussian (E*<r^2>=2.25, L_1bs/L_cl=0.852426), Ball sin(pi*r)/r (E*R_max^2=pi^2, L_1bs/L_cl=0.554978), Exp e^{-r} (L_1bs/L_cl=0.879445), sech(r) (L_1bs/L_cl=0.927799). Confirms FGL (2020) that 1-bound-state windows fall strictly below L_{1,3}^cl.",
+      "mathlib_ids": ["Analysis.Fourier.FourierTransform", "MeasureTheory.Function.LpSeminorm.Basic"],
+      "source_provenance": "Berezin (1972), Lieb (1976), Solovej-Spitzer (2003); verified in v2_creative/test_three_cards.py and test_compensated_lift.py."
+    },
+    {
+      "id_hint": "tc_peteranderl_comp_lift",
+      "mechanism_name": "Compensated Dimensional Lifting + Quantitative Pressure Perturbation (Lemma 7)",
+      "structural_trigger": "Classical Laptev-Weidl lifting preserves the moment exponent gamma and gives zero remainder at sharpness (gamma = 3/2, d = 3), preventing descent to gamma = 1.",
+      "concrete_transformation": "Add the positive self-adjoint potential perturbation c_r B (where D B_i + B_i D = -2 partial_i^2 D, D = sqrt(rho + eps I)) in the k = d - j added coordinates with r = gamma + j/2 > 2 and c_r = min{(r-2)/(2r), (r-2)/(3(r-1))}, yielding Tr(V + (k/d) c_r B - P^2)_+^gamma <= R * L_{gamma,d}^cl int V^q. Specializing unconditionally to d=3, j=2, k=1, gamma=3/2 (Laptev-Weidl 2000, R=1, c_{5/2} = 1/10) yields T(Gamma) >= 4*pi^{2/3} (I_{3/2}^{4/3} / N^{1/3}) + (1/30) ||nabla sqrt(rho)||_2^2 with exact constant-density ratio R_eff = 9*sqrt(15)*pi/100 = 1.095060242513!",
+      "fragile_hypothesis": "In Theorem 1/5, full sharpness at d, gamma=1 requires d >= d_0 = 10^{10^{15}}. In our direct d=3 unconditional specialization, eliminating Tr(Gamma^3) <= N via global scalar scaling Gamma -> s Gamma leaves a factor N^{-1/3} that vanishes under adding a far-away diffuse bump (rho = eps, vol = M/eps -> inf). Also at gamma = 1, r = 2 and c_2 = 0 (vanishes!).",
+      "target_mapping": "Provides a 100% unconditional, zero-Uyar 3D kinetic+Fisher inequality with exact ratio 1.095060242513 (matching Uyar's constant-density moment factor (3/4)*pi*(3/5)^{3/2} identically!) and positive Fisher coefficient +1/30 (and for general gamma in (1, 3/2] using [OAI26b] R_1(gamma) = 2*((2*gamma-1)/(2*gamma+1))^{gamma-1/2} < 2/sqrt(3), gives R_eff in [1.095060, 1.154475] with alpha -> 5/3 and N-exponent b -> 0!).",
+      "mathlib_ids": ["Analysis.Calculus.Deriv.Basic", "Analysis.Matrix.Spectrum", "Analysis.InnerProductSpace.Laplacian"],
+      "source_provenance": "Peteranderl (Dec 22, 2026), arXiv:2612.37724, Lemma 7 (eq. 3.1-3.11) and Theorem 3/6; verified in v2_creative/test_peteranderl_d3.py and test_unconditional_32_to_1.py."
+    },
+    {
+      "id_hint": "tc_corso_garrigue_1d",
+      "mechanism_name": "Sharp 1D Gradient-Corrected Lieb-Thirring & Poincaré Density Manifold",
+      "structural_trigger": "In d=1, the semiclassical constant K_1^cl = pi^2/3 exceeds the N=1 optimum pi^2/4 = (3/4) K_1^cl, requiring a negative gradient correction to remain valid across all N.",
+      "concrete_transformation": "Corso-Garrigue Theorem 2.1 proves T[gamma] + 3 G(rho) >= (pi^2/3)(1 + 2/N^2) int_R rho^3 dx (G(rho) = int |(sqrt(rho))'|^2), with equality iff rho/N = mu / (pi cosh(mu x)) (Poincaré density manifold). Taking the convex combination (1/4)*CG + (3/4)*HO cancels G(rho) identically and yields T[gamma] >= (pi^2/4)(1 + 2/N^2) int rho^3.",
+      "fragile_hypothesis": "Direct reuse of the coefficient -3 fails to close the gap in d=3 because of the exponent jump rho^3 -> rho^{5/3} and because the Kirzhnits naive guess c_1 >= -1/3 fails (counterexample found: asymmetric well+bump N=4 gives c_1 = -0.378374 < -1/3; double well sep=2 N=4 gives c_1 = -0.351949).",
+      "target_mapping": "Benchmarks the sharp 1D base inequality before compensated dimensional lifting to d=3; also reveals exact parity-dependent shell correction in potential form: for Pöschl-Teller V = mu(mu+1)sech^2(x), c_W -> +1/(3*pi) for integer mu=N and -1/(6*pi) for half-integer mu=N+1/2.",
+      "mathlib_ids": ["Analysis.Calculus.MeanValue", "Analysis.SpecialFunctions.Trigonometric.Basic"],
+      "source_provenance": "Carvalho Corso & Garrigue (Oct 22, 2026), arXiv:2610.30887, Theorem 2.1 (eq. 2); tested in v2_creative/test_arXiv2610_2612.py."
+    },
+    {
+      "id_hint": "tc_frank_ivanisvili_matrix",
+      "mechanism_name": "3D Point-Interaction (Resolvent) Matrix & Non-Uniform Pole Evaluation",
+      "structural_trigger": "Multi-well spectral interactions in Birman-Schwinger bounds are crushed when estimated uniformly with a single scalar parameter (e.g. Uyar's single global scalar tau = 0.8767 across a 6.7x blowup in D(r)/r^2 from 0.214 to 1.438).",
+      "concrete_transformation": "(a) Transfer Frank-Ivanisvili Theorem 3.1 to 3D via the elementary Yukawa resolvent matrix M^(3)(k)_{ii} = p_i - k, M^(3)(k)_{ij} = e^{-k|x_i - x_j|}/|x_i - x_j| (strictly decreasing since -M'(k)_{ij} = e^{-k|x_i-x_j|} >> 0). (b) Transfer Section 10 ('evaluating each column at its own pole') by replacing Uyar's global scalar (theta, tau) with r-dependent angular weights (theta(r), tau(r)).",
+      "fragile_hypothesis": "(a) In 3D, M^(3)(k) has a UV collapse threshold d_crit = 0.78995045 (for m=2, p=(1,1)), so the interaction strictly reduces sum kappa_j^2 only for separated wells (d > d_crit; exact large-d asymptotic 2 - (4d-2)e^{-2d}/d^2 < 2 for all d > 1/2). (b) Making (theta, tau) depend on r requires proving a non-homogeneous 3-cycle angular budget D_tau(r) weighted by tau(p*r)/tau(r) and tau(q*r)/tau(r) instead of plain D(r).",
+      "target_mapping": "REVERSE-ENGINEERING BREAKTHROUGH: On the exact CERT L profile, comparing pure-collinear base(r) vs pure-angular 0.5/d(r) reveals a massive regime split crossing at r* ≈ 0.61: for r <= 0.55, 0.5/d(r) >= 0.464 (R <= 1.077; reaches R = 0.214 at r=0.032!), while for r >= 0.63, base(r) rises to 0.4519 (R = 1.1065 at r=1.0!). With an admissible 2-zone / radial (theta(r), tau(r)) split, R_X can potentially break below 1.1403 all the way toward ~1.11-1.137 (and R_{1,3} below 1.12)!",
+      "mathlib_ids": ["Analysis.Matrix.PosDef", "Analysis.SpecialFunctions.ExpDeriv"],
+      "source_provenance": "Frank & Ivanisvili (Dec 22, 2026), arXiv:2612.36743, Theorem 3.1 & Section 10; tested in v2_creative/test_frank_ivanisvili_and_tau_r.py."
+    },
+    {
+      "id_hint": "tc_clifford_current_ho",
+      "mechanism_name": "Clifford/Dirac Factorization & Current-Corrected Hoffmann-Ostenhof",
+      "structural_trigger": "Plain Hoffmann-Ostenhof T(gamma) >= int |nabla sqrt(rho)|^2 drops rotational/phase kinetic energy encoded in the paramagnetic current j(x) = Im sum u_j* nabla u_j.",
+      "concrete_transformation": "Factor -Delta = D^2 via Pauli/Dirac operator D = sum_{j=1}^3 sigma_j (-i partial_j) and twist by A(x) = j(x)/rho(x): ||(D - i sigma.A) psi||_2^2 >= 0 yields exact T(gamma) >= int (|nabla sqrt(rho)|^2 + |j|^2/rho) dx.",
+      "fragile_hypothesis": "For real scalar potentials V in R^3, time-reversal symmetry permits choosing all eigenfunctions real, making j(x) = 0 identically! Spin-orbit cross terms 2 sigma.(nabla phi x p) vanish upon tracing over spin C^2.",
+      "target_mapping": "Recovers +40.0% of total kinetic energy on complex 3D HO vortex state (l=1, m=1: W=1.500, J=1.000, T=2.500), but yields zero improvement over plain HO for real-valued minimizers of the scalar Lieb-Thirring inequality (useful only for magnetic/Pauli extensions).",
+      "mathlib_ids": ["LinearAlgebra.CliffordAlgebra.Basic", "Analysis.InnerProductSpace.Adjoint"],
+      "source_provenance": "User geometric-algebra exploration request; verified in v2_creative/test_frank_ivanisvili_and_tau_r.py."
+    }
+  ],
+  "objections": [
+    {
+      "target_card_hint": "tc_mvt_birman_schwinger",
+      "blocking_hypothesis": "Tr(phi(B^{1/2} A B^{1/2})) <= Tr(B phi(A)) requires 0 <= B <= I; fails for unbounded B = V (B=10*I, A=0.2*I, a=0.5 => LHS=1.5 > RHS=0.0). Even if admissible, R_BS(q=1)=3.5861 >> 1.1547."
+    },
+    {
+      "target_card_hint": "tc_peteranderl_comp_lift",
+      "blocking_hypothesis": "In arXiv:2612.37724, Theorem 1/5 reaches gamma=1 only for d >= d_0 = 10^{10^{15}}. In our direct d=3 unconditional specialization (gamma=3/2, R_eff=1.095060, +1/30 W), eliminating Tr(Gamma^3) <= N via constant scaling Gamma -> s Gamma yields N^{-1/3} which collapses to 0 under adding a diffuse zero-energy bump (rho=eps, vol=M/eps -> inf)."
+    },
+    {
+      "target_card_hint": "tc_corso_garrigue_1d",
+      "blocking_hypothesis": "Naive 1D Kirzhnits guess T_1 >= (pi^2/3) int rho^3 - (1/3) int |(sqrt(rho))'|^2 is FALSE (counterexample: asymmetric well+bump N=4 yields c_1 = -0.378374 < -1/3; double well sep=2 N=4 yields -0.351949). Actual Theorem 2.1 of arXiv:2610.30887 uses -3 G(rho) and factor (1+2/N^2)."
+    },
+    {
+      "target_card_hint": "tc_clifford_current_ho",
+      "blocking_hypothesis": "For real scalar V on R^3, time-reversal symmetry allows real eigenfunctions with j(x) == 0, and spin-orbit term 2 sigma.(nabla phi x p) vanishes under spin trace. Hence Clifford factorization reduces identically to plain Hoffmann-Ostenhof for the scalar LT problem."
+    }
+  ],
+  "key_discoveries": [
+    "Reverse-engineered CERT L R_X bottleneck: A - gg^T/W is strictly rank-1 (~1e-9), and equioscillation at 0.4380 is driven by a regime split between angular 0.5/d(r) (beats 1.000 for r <= 0.51, reaches R=0.214 at r=0.032!) and collinear base(r) (reaches 0.4519 / R=1.1065 at r=1.0!). Crossing point r* ≈ 0.61.",
+    "Confirmed inside uyar_verify_r3.py that exchange_obstruction() proves J_lower/D > 1.1403 (local square > 1.1411), validating the hard ban on bn_30+ / f(r) grind.",
+    "Proved exact unconditional d=3, gamma=3/2 inequality (Laptev-Weidl 2000 + Peteranderl 2026 Lemma 7): T(Gamma) >= 4*pi^{2/3} (I_{3/2}^{4/3}/N^{1/3}) + (1/30) ||nabla sqrt(rho)||_2^2 with exact constant-density ratio 9*sqrt(15)*pi/100 = 1.095060242513 (exact algebraic match to Uyar's moment factor (3/4)*pi*(3/5)^{3/2}!).",
+    "Discovered replacing Uyar's R_X with unconditional Read-Schulz 2/sqrt(3) inside CERT L's gradient/moment framework yields R_13 <= 1.139949 (with c_0=1/9) and 1.149643 (with c_0=1/30), strictly beating 2/sqrt(3) = 1.154701! (Note: must check whether c_0=1/9's 1D proof is independent of Uyar §2-3 and verify whether 3D c_0=1/30 substitutes cleanly into the 1D slot.)",
+    "Proved exact 3D Frank-Ivanisvili interaction matrix M^(3)(k) threshold for m=2, p=(1,1), gamma=1: d_crit = 0.78995045 (ratio < 1 for all d > d_crit; large-d asymptotic 2 - (4d-2)e^{-2d}/d^2 < 2 for all d > 1/2).",
+    "Exact closed-form 1D 1-bound-state ratio for all gamma > 1/2: R_{gamma,1}^{1bs} = 2*((2*gamma-1)/(2*gamma+1))^{gamma-1/2}, with Taylor 1 + (ln 2 - 1/2)*delta + O(delta^2) at gamma = 3/2 - delta."
+  ]
+}

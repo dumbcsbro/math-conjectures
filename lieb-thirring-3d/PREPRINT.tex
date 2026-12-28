@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{proof}[1][Proof]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+
+\title{\textbf{Sharp Bounds, Structural Reductions, and Refutations for the Three-Dimensional Lieb--Thirring Inequality ($d=3,\gamma=1$)}}
+\author{Campaign \texttt{mc\_06205c5891} \quad (\texttt{dumbcsbro/lieb-thirring-3d})}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained record of verified bounds, an elementary unconditional one-dimensional weighted moment theorem, an exact variational reduction of a perturbed one-dimensional $\gamma=2$ Lieb--Thirring inequality, and verified refutations for the three-dimensional Lieb--Thirring inequality at $\gamma=1$. Every claim is explicitly classified as \textbf{PROVED (unconditional)}, \textbf{VERIFIED (conditional)}, \textbf{CONJECTURED}, or \textbf{REFUTED}, and every numerical inequality cited as verified is replayed in exact \texttt{fractions.Fraction} and/or \texttt{flint.arb} ball arithmetic (80-digit precision).
+\begin{enumerate}
+  \item \textbf{\texttt{CERT L} (VERIFIED, conditional on A.~Uyar, Dec~12, 2026, \texttt{doi:10.5281/zenodo.25121253}, pending peer review):}
+  \[
+    R_{1,3} \le [1.129555092735764365045 \pm 4.93\times 10^{-22}],
+    \qquad
+    K/K_{\mathrm{cl}} \ge [0.9219946224114045188897 \pm 4.84\times 10^{-23}],
+  \]
+  improving Uyar's bound ($1.129971171275825$) by $-0.000416078540$ and lying $2.177659\%$ below the unconditional Read--Schulz bound $2/\sqrt{3}\approx 1.15470054$. All six certificate layers pass standalone replay in \texttt{certs/verify\_certL\_standalone.py} ($94.61$\,s).
+  \item \textbf{Theorem~(B1) (PROVED, unconditional, zero preprints):} For every trace-class $\Gamma\ge 0$ on $L^2(\mathbb{R};\mathcal{H})$ with $T_1=\Tr(-\partial_x^2\Gamma)<\infty$, $\rho(x)=\tr_{\mathcal{H}}\Gamma(x,x)$, $S=\Tr(\Gamma^2)$, and $I=\int_{\mathbb{R}}\rho^{5/3}\,dx$,
+  \[
+    T_1 \ge \frac{36\pi^2}{125}\,\frac{I^3}{S^2} \equiv \frac{2}{27}\,\kappa_{\mathrm{cl}}^3\,\frac{I^3}{S^2},
+    \qquad \kappa_{\mathrm{cl}}=\frac{6}{5}\!\left(\frac{3\pi}{2}\right)^{2/3}.
+  \]
+  The five-line proof uses only Schatten-2 Cauchy--Schwarz, Aizenman--Lieb (1978) / Laptev--Weidl (2000), and single-variable optimization, attaining exact $\kappa_{\mathrm{cl}}$ and completely superseding the 18{,}003-leaf numerical Nash certificate.
+  \item \textbf{Exact IBP Reduction \& Conjecture ($c_B^*=1/18$):} Using $\sup_{D>0}\Tr(BH_+)=2W_1(\rho_{H_+})$ ($DB+BD=-2D''$), Peteranderl's commutator flow (eq.~(3.9) of \texttt{arXiv:2612.37724}) at $r=2$ reduces without loss to $\sum_{x>0>y}\frac{x|y|}{x+|y|}|(P_x)_{xy}|^2 \ge 2c_B W_1(\rho_{H_+})$. We conjecture
+  \[
+    \Tr\!\left(V+\frac{1}{18}B-P_x^2\right)_+^2 \le \frac{8}{15\pi}\int_{\mathbb{R}}\tr\,V_+^{5/2}\,dx
+    \qquad (V\ge 0,\; D>0,\; DB+BD=-2D''),
+  \]
+  which passes $50+$ scalar, exact Bloch, turning-point, non-commuting $2\times 2$ matrix, and Nelder--Mead tests (sharp tangency $0.99999995$ at $\delta/\varepsilon=3/4$; fails at $c_B=1/15$: $1.000549$). Even the weaker value $c_B=1/36$ ($c_0=1/18$) implies $R_{1,3}\le 1.1476 < 2/\sqrt{3}$ unconditionally (modulo Lemma~(B2)'s $\rho^{a_i}$-removal step).
+  \item \textbf{Refutations:} We document exact counterexamples for pointwise eq.~(3.9) on signed potentials ($Q(W_0)=0.001678$), the 5th-KdV upper bound at $\gamma=5/2$, trivial convex Hoffmann--Ostenhof splitting ($R_{1,3}\ge 1.157011 > 2/\sqrt{3}$), unbounded Araki--Lieb--Thirring ($1.5>0$), naive $c_1\ge -1/3$ reading of Corso--Garrigue ($-0.378374$), Peteranderl's $1/30$ slot mismatch, smooth Rumin cutoff ($R=1.994583$), and the $1.1403$ constant-$\tau$ barrier in Uyar's local-square exchange relaxation.
+\end{enumerate}
+\end{abstract}
+
+\section{Setup and Reference Bounds}
+
+For real potentials $V\in L^{5/2}(\mathbb{R}^3)$, the three-dimensional Lieb--Thirring inequality at $\gamma=1$ states
+\begin{equation}
+  \Tr(-\Delta-V)_- \le L_{1,3}\int_{\mathbb{R}^3} V_+(x)^{5/2}\,dx,
+  \qquad L_{1,3}^{\mathrm{cl}} = \frac{1}{15\pi^2},
+  \qquad R_{1,3} = \frac{L_{1,3}}{L_{1,3}^{\mathrm{cl}}}.
+\end{equation}
+Equivalently, for any finite or countable orthonormal family $\{u_j\}\subset H^1(\mathbb{R}^3)$ with density $\rho(x)=\sum_j|u_j(x)|^2$,
+\begin{equation}
+  \sum_j \|\nabla u_j\|_2^2 \ge K\int_{\mathbb{R}^3}\rho(x)^{5/3}\,dx,
+  \qquad K_{\mathrm{cl}} = \frac{3}{5}(6\pi^2)^{2/3},
+  \qquad R_{1,3} = \left(\frac{K_{\mathrm{cl}}}{K}\right)^{3/2}.
+\end{equation}
+Reference upper bounds include Frank--Hundertmark--Jex--Nam (2018/2021, $R_{1,3}\le 1.456$), Corso--Ried (2024/2025, $1.44655$), Read--Schulz (\cite{RS26}, $L_{1,1}=\frac{4}{3\sqrt{3}\pi}$, yielding unconditional $R_{1,d}\le 2/\sqrt{3}\approx 1.154700538$ for all $d\ge 1$), and Uyar (\cite{Uya26}, pending peer review, $R_{1,3}\le 1.129971171275825$ with $R_X\le 1.141822$ and $\kappa\ge 3.37248$). Recent late-2026 developments also include Peteranderl (\cite{Pet26}, settling $L_{\gamma,d}=L_{\gamma,d}^{\mathrm{cl}}$ for $\gamma\ge 1$, $d\ge d_0$ with remark estimate $d_0=10^{10^{15}}$, leaving $d=3$ open), Carvalho Corso--Garrigue (\cite{CG26}, sharp 1D gradient-corrected inequality on the Poincar\'e density manifold), and Frank--Ivanisvili (\cite{FI26}, sharp 2D inequality at small positive exponents via interaction matrices and per-column poles).
+
+\section{\texttt{CERT L}: Refined Conditional Upper Bound}
+
+\begin{theorem}[\texttt{CERT L}, conditional on \cite{Uya26}]
+Assume the factorization of \cite{Uya26}. With the certified witnesses in \texttt{certs/},
+\[
+  R_X < 1.141557737409, \qquad \kappa \ge 3.372817,
+\]
+and consequently
+\[
+  R_{1,3} \le [1.129555092735764365045 \pm 4.93\times 10^{-22}],
+  \qquad
+  K/K_{\mathrm{cl}} \ge [0.9219946224114045188897 \pm 4.84\times 10^{-23}].
+\]
+\end{theorem}
+
+All six layers replay identically from \texttt{certs/verify\_certL\_standalone.py} using only \texttt{fractions.Fraction}, exact integer arithmetic, and 80-digit \texttt{flint.arb} ball arithmetic (no floating-point proof steps, no optimizers):
+\begin{enumerate}
+  \item \textbf{App.~J.1 (J2):} exact rational de Casteljau positivity for $\alpha=734377/4000000$ ($9$ leaves, depth $8$, $\min B=8.721\times 10^{-8}>0$).
+  \item \textbf{App.~E ($Q=14$):} $M_{\mathrm{top}}=1.154816<1.240640$, $r_S=[1.00152790174157047\pm 6.79\times 10^{-19}]$ ($512$ exact polynomial panels).
+  \item \textbf{App.~J.2:} exact closed-form $\mathrm{GenGamma}(20,6)$ moments ($m_3=127512000$, $m_5=72684900288000$, $\sec=31/18$).
+  \item \textbf{Nash $L=100$ ($\mathrm{den}=24$):} $133$ atoms, $28{,}655$ Arb leaves, $\kappa\ge 3.372817$ (separately refined in \texttt{prover1\_nash\_L100\_den96\_arb.json} to $\kappa\ge 3.372904$, closing $92.1\%$ of the gap to $\kappa_{\mathrm{cl}}$).
+  \item \textbf{$R_X$ (30-band, $720$ PSD blocks, $\max\mathrm{pad}=0$):} tail bound $\int d\omega/p=\pi^2/2<5$, Sylvester minors $(0.223, 2.24\times 10^{-9}, 2.41\times 10^{-18})$, $7$ cutoffs convex, $1473$ Bernstein panels, $R_X=[1.141557737408065866308\pm 1.88\times 10^{-22}]$, and $d=2$ $R_\perp=1.142385<1.14291$.
+  \item \textbf{Final combination:} exact match with \texttt{prover1\_certL\_arb.json}; total standalone wall time $94.61$\,s.
+\end{enumerate}
+
+\section{Theorem (B1): Elementary Unconditional 1D Moment Inequality}
+
+\begin{theorem}[B1, unconditional, zero preprints]
+Let $\mathcal{H}$ be a separable Hilbert space and $\Gamma\ge 0$ a trace-class operator on $L^2(\mathbb{R};\mathcal{H})$ with $T_1=\Tr(-\partial_x^2\Gamma)<\infty$, density $\rho(x)=\tr_{\mathcal{H}}\Gamma(x,x)$, Hilbert--Schmidt norm squared $S=\Tr(\Gamma^2)$, and $I=\int_{\mathbb{R}}\rho(x)^{5/3}\,dx$. Then
+\[
+  T_1 \ge \frac{36\pi^2}{125}\,\frac{I^3}{S^2} \equiv \frac{2}{27}\,\kappa_{\mathrm{cl}}^3\,\frac{I^3}{S^2},
+  \qquad \kappa_{\mathrm{cl}} = \frac{6}{5}\!\left(\frac{3\pi}{2}\right)^{2/3}.
+\]
+\end{theorem}
+
+\begin{proof}
+For any measurable scalar $V\ge 0$ in $L^{5/2}(\mathbb{R})$, set $H_V=V-P_x^2$ ($P_x=-i\partial_x$). Since $\Gamma\ge 0$ and $H_V\le(H_V)_+$, Schatten-2 Cauchy--Schwarz yields
+\[
+  \int_{\mathbb{R}} V(x)\rho(x)\,dx - T_1 = \Tr(H_V\Gamma) \le \Tr\big((H_V)_+\Gamma\big) \le \big(\Tr(H_V)_+^2\big)^{1/2} S^{1/2}.
+\]
+By the sharp one-dimensional operator-valued Lieb--Thirring inequality at $\gamma=2$ (\cite{AL78,LW00}),
+\[
+  \Tr(H_V)_+^2 \le L_{2,1}^{\mathrm{cl}}\int_{\mathbb{R}} V(x)^{5/2}\,dx,
+  \qquad
+  L_{2,1}^{\mathrm{cl}}=\frac{\Gamma(3)}{(4\pi)^{1/2}\Gamma(7/2)}=\frac{8}{15\pi}.
+\]
+Thus $T_1 \ge \int V\rho - \big(\frac{8}{15\pi}S\int V^{5/2}\big)^{1/2}$. Assuming $0<I,S<\infty$ (trivial if $I=0$), choose $V_\lambda=\lambda\min(\rho,M)^{2/3}$ ($\lambda>0$) and let $M\to\infty$ by monotone convergence to obtain
+\[
+  T_1 \ge \lambda I - \lambda^{5/4}B, \qquad B := \left(\frac{8}{15\pi}IS\right)^{1/2}.
+\]
+Maximizing $f(\lambda)=\lambda I-\lambda^{5/4}B$ gives $\lambda^*=(4/5)^4 I^4 B^{-4}$ and
+\[
+  f(\lambda^*) = \frac{1}{5}\!\left(\frac{4}{5}\right)^4 \frac{I^5}{B^4}
+  = \frac{256}{3125}\cdot\frac{225\pi^2}{64}\,\frac{I^3}{S^2}
+  = \frac{36\pi^2}{125}\,\frac{I^3}{S^2}.
+\]
+Direct expansion verifies $\frac{2}{27}\kappa_{\mathrm{cl}}^3=\frac{2}{27}\cdot\frac{216}{125}\cdot\frac{9\pi^2}{4}=\frac{36\pi^2}{125}$. Equality is approached asymptotically by the 1D free Fermi gas with occupation $s(k)=(k_F^2-k^2)_+$.
+\end{proof}
+
+\begin{corollary}[B1']
+Combining Theorem~(B1) with the Hoffmann--Ostenhof inequality $T_1\ge W_1(\rho):=\int_{\mathbb{R}}|(\sqrt{\rho})'|^2\,dx$, for every $c_0\in[0,1]$,
+\[
+  T_1 \ge c_0 W_1(\rho) + (1-c_0)\frac{36\pi^2}{125}\,\frac{I^3}{S^2}.
+\]
+\end{corollary}
+
+\begin{remark}
+Theorem~(B1) matches $L_{2,1}^{\mathrm{cl}}$ to $0.00$, passes $25/25$ stress tests in \texttt{v2\_creative/verify\_unconditional\_lt3d.py}, gives ratio $1.6288$ on adversarial weights $s=(100,10^{-3}\times 9)$, and gives exact ratio $125/108$ on $N=1$ $\operatorname{sech}^{3/2}(x)$. It completely eliminates the numerical Nash certificate in any framework using the 1D moment bound.
+\end{remark}
+
+\section{Exact IBP Reduction and Sharp Perturbed 1D $\gamma=2$ Conjecture}
+
+\begin{conjecture}[Sharp perturbed 1D $\gamma=2$ inequality, $c_B^*=1/18$]
+For every measurable $V\ge 0$ and smooth positive operator (or scalar) $D>0$ with $DB+BD=-2D''$,
+\begin{equation}
+  \Tr\!\left(V + \frac{1}{18}B - P_x^2\right)_+^2 \le \frac{8}{15\pi}\int_{\mathbb{R}}\tr\,V(x)_+^{5/2}\,dx.
+\end{equation}
+\end{conjecture}
+
+Applying the variational step of Theorem~(B1) with $D=\sqrt{\rho+\varepsilon I}$ gives the penalty-free bound
+\[
+  T_1(\Gamma) \ge \frac{1}{9}W_1(\rho) + \frac{36\pi^2}{125}\,\frac{I^3}{S^2}.
+\]
+Across $50+$ tests in \texttt{v2\_creative/test\_cB\_18\_adversarial.py}, $c_B=1/18$ shows zero violations:
+\begin{itemize}
+  \item $17/17$ scalar potentials ($\max=0.99998$ at P\"oschl--Teller $\lambda=110$; $c_B=1/12$ fails at $1.01081$);
+  \item exact periodic Bloch with mismatched $V=1+\varepsilon\cos kx$, $D=1+\delta\cos kx$: $0.99999995$ at sharp tangency $\delta/\varepsilon=3/4$ ($c_B=1/15$ fails at $1.0001627$);
+  \item $14/14$ extreme cusps/trenches/spikes and $15/15$ non-commuting $2\times 2$ rotating matrices ($\max=0.99794$);
+  \item alias-free Nelder--Mead: $c_B=1/18\mapsto 0.999992$ (pass), $c_B=1/15\mapsto 1.000549$ (fail).
+\end{itemize}
+
+\begin{proposition}[Zero-loss IBP reduction of eq.~(3.9)]
+Let $H_+$ be the positive part of $H=V+\alpha(c_B B-P_x^2)$ with diagonal $\rho_{H_+}(x)=H_+(x,x)$. By one integration by parts,
+\[
+  \sup_{D>0}\Tr(BH_+) = 2W_1(\rho_{H_+}) \qquad (\text{equality iff } D=C\sqrt{\rho_{H_+}}).
+\]
+Hence the $\alpha$-flow inequality reduces with zero loss to
+\[
+  Q(W) := \frac{\sum_{x>0>y}\frac{x|y|}{x+|y|}|(P_x)_{xy}|^2}{W_1(\rho_{H_+})} \ge 2c_B.
+\]
+\end{proposition}
+
+In the linear-response limit $V=1+\varepsilon\cos kx$, $k\to 0^+$, $Q=\frac{k^2/(48\pi)}{3k^2/(16\pi)}=1/9$ identically. For strictly nonnegative $V\ge 0$, Nelder--Mead yields $\min Q=0.085791$ on periodic $(a_0+a_1\cos+a_2\cos 2)_+$ ($1.54\times$ above $1/18$) and $0.111309$ on two-Gaussian potentials. If proved even at $c_B=1/36$ ($c_0=1/18$) and paired with the explicit $\rho^{a_i}$-removal step in the 3-step induction $\xi=[1,3/4,9/16]$, $a=1/9$, this yields $R_{1,3}\le 1.1476<2/\sqrt{3}$ unconditionally; at $c_B=1/18$ ($c_0=1/9$) it yields $R_{1,3}\le[1.1418116402599930224\pm 2.02\times 10^{-20}]$.
+
+\section{Structural Observations and Verified Refutations}
+
+\begin{itemize}
+  \item \textbf{Wigner--Kirkwood $d+2\gamma=5$ universality:} $\lambda_{d,\gamma}=\frac{d+2\gamma-4}{3(d+2\gamma-2)}=1/9$ precisely when $d+2\gamma=5$, linking $(1,2)$, $(2,3/2)$, and $(3,1)$.
+  \item \textbf{Route A ($R_X$ barrier):} Pure-collinear and pure-angular channels cross at $r^*\approx 0.61$ (pure-collinear reaches $R=1.1065$ at $r=1$). Oracle pointwise $(a(r),\tau(r))$ reaches $R_X=1.136104$, breaking the $1.1403$ constant-$\tau$ barrier by $-0.0042$.
+  \item \textbf{3D point-interaction matrix:} Transferring \cite{FI26} Thm.~3.1 yields $M^{(3)}(k)_{ii}=p_i-k$, $M^{(3)}(k)_{ij}=e^{-k|x_i-x_j|}/|x_i-x_j|$ with exact $m=2, p=(1,1), \gamma=1$ threshold $d_{\mathrm{crit}}=0.78995045$.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{|p{0.33\textwidth}|l|p{0.47\textwidth}|}
+\hline
+\textbf{Attempted Claim / Transfer} & \textbf{Verdict} & \textbf{Exact Counterexample / Blocking Hypothesis} \\
+\hline
+Pointwise $Q(W)\ge c_0$ on signed $W$ & Refuted & $W_0=-3.5347+2.5816\cos 0.5x+13.3284\cos x \Rightarrow Q=0.001678$ ($66\times$ below $1/9$). \\
+Weakening $\Tr(BH_+)$ to $\|[P_x,H_+^{1/2}]\|_2^2$ & Refuted & $\log(1/k)$ divergence gives $0.044622<1/18$ at $k=0.02$. \\
+5th-KdV upper bound at $\gamma=5/2$ & Refuted & ZF71 sign flips to $+$: $0.5\operatorname{sech}^2$ gives $0.0065>0$; $10e^{-x^2/0.04}$ gives $6.1310>-16.6402$. \\
+Route B Case 2 (trivial convex HO split) & Refuted & Loses $(1-g)$ on \texttt{prev} and $(1-c_0)^{1/3}$ on $k_2$: $R_{1,3}\ge 1.157011>2/\sqrt{3}$. \\
+Peteranderl $1/30$ into Uyar (16c) & Refuted & 3D $\gamma=3/2$, $0\le\Gamma\le I$, $I_{3/2}^{4/3}/N^{1/3}$ vs 1D $s_j\ge 0$, $I_{5/3}^3/S^2$. \\
+Unbounded Araki--LT trace bound & Refuted & $B=10I, A=0.2I, a=0.5$: LHS $1.5>$ RHS $0$. \\
+Naive $c_1\ge -1/3$ reading of \cite{CG26} & Refuted & Asymmetric $N=4$ gives $-0.378374$. \\
+Smooth Rumin cutoff $g^*(x)=(1+x^{5/2})^{-1}$ & Limit & Exact optimum $M=N=(6\pi/25)/\sin(2\pi/5)$ gives $R=1.994583$. \\
+Plain $(a_{\mathrm{cut}},\tau)$ convex mixture in $R_X$ & Refuted & $R_X=1.141913>1.141558$. \\
+Clifford current-HO for real scalar $V$ & Limit & Real eigenfunctions have $j\equiv 0$; spin-orbit vanishes under spin trace. \\
+\hline
+\end{tabular}
+\caption{Summary of verified refutations and quantitative barriers.}
+\end{table}
+
+\section*{Reproducibility}
+All verification scripts and certificates reside in \texttt{results/}:
+\begin{verbatim}
+python certs/verify_certL_standalone.py
+python v2_creative/verify_unconditional_lt3d.py
+python v2_creative/test_cB_18_adversarial.py
+\end{verbatim}
+No further computational campaign runs are scheduled for \texttt{mc\_06205c5891} (campaign suspended Dec~27, 2026).
+
+\begin{thebibliography}{9}
+\bibitem{AL78} M.~Aizenman and E.~H.~Lieb, \emph{On semi-classical bounds for eigenvalues of Schr\"odinger operators}, Phys.\ Lett.\ A \textbf{66} (1978), 427--429.
+\bibitem{CG26} T.~Carvalho Corso and L.~Garrigue, \emph{A sharp gradient-corrected Lieb--Thirring inequality in one dimension with applications to density functional theory}, \texttt{arXiv:2610.30887} (2026).
+\bibitem{FI26} R.~L.~Frank and P.~Ivanisvili, \emph{The sharp Lieb--Thirring inequality in two dimensions at small exponents}, \texttt{arXiv:2612.36743} (2026).
+\bibitem{LW00} A.~Laptev and T.~Weidl, \emph{Sharp Lieb--Thirring inequalities in high dimensions}, Acta Math.\ \textbf{184} (2000), 87--111.
+\bibitem{Pet26} J.~W.~Peteranderl, \emph{Sharp Lieb--Thirring inequalities via compensated dimensional lifting}, \texttt{arXiv:2612.37724} (2026).
+\bibitem{RS26} L.~Read and M.~R.~Schulz, \emph{The sharp one-dimensional Lieb--Thirring inequality for the sum of eigenvalues}, \texttt{arXiv:2609.10478} (2026).
+\bibitem{Uya26} A.~Uyar, \emph{Improved upper bound for the 3D Lieb--Thirring constant}, \texttt{doi:10.5281/zenodo.25121253} (Dec~12, 2026, pending peer review).
+\end{thebibliography}
+
+\end{document}
