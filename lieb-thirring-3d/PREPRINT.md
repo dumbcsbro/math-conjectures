@@ -1,4 +1,4 @@
-# Sharp Bounds, Structural Reductions, and Refutations for the 3D Lieb–Thirring Inequality ($d=3, \gamma=1$)
+﻿# Sharp Bounds, Structural Reductions, and Refutations for the 3D Lieb–Thirring Inequality ($d=3, \gamma=1$)
 
 **Date:** December 27, 2026  
 **Repository bundle:** `results/` (self-contained preprint, Arb/Fraction certificates, and reproducible Python verification scripts)  

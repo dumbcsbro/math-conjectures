@@ -1,7 +1,7 @@
-# `CERT L` Referee Report — Upper Bound on the 3D Lieb–Thirring Ratio $R_{1,3}$
+﻿# `CERT L` Referee Report — Upper Bound on the 3D Lieb–Thirring Ratio $R_{1,3}$
 
 **Campaign:** `mc_06205c5891` · **Role:** Prover 1 · **Date:** 2026-12-26  
-**Verification script:** [verify_certL_standalone.py](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/verify_certL_standalone.py) (100% read-only, zero-float `Fraction` + `flint.arb` replay of all 6 certificate layers)
+**Verification script:** [verify_certL_standalone.py](verify_certL_standalone.py) (100% read-only, zero-float `Fraction` + `flint.arb` replay of all 6 certificate layers)
 
 ---
 
@@ -77,13 +77,13 @@ $$K / K_{\mathrm{cl}} = [0.9219946224114045188897 \pm 4.84 \times 10^{-23}], \qq
 
 ## 4. Outside-Uyar Barrier Proofs (Why Breaking `1.129` Needs a New 3D Inequality)
 
-1. **Angular kernel `Delta_G` & global cone $\mathcal K_+$ LP** ([prover1_deltaG_full_sdp_test.json](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_deltaG_full_sdp_test.json), [prover1_optimal_g_lp.py](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_optimal_g_lp.py)):
+1. **Angular kernel `Delta_G` & global cone $\mathcal K_+$ LP** ([prover1_deltaG_full_sdp_test.json](prover1_deltaG_full_sdp_test.json), [prover1_optimal_g_lp.py](prover1_optimal_g_lp.py)):
    - We discovered $g_D(\phi) = \frac{4}{\pi}\cot\phi$ with exact closed-form positive eigenvalues $b_{2j+1}^{(D)} = 2((2j+2)c_{j+1}^2+(2j+1)c_j^2)/(4j+3) > 0$, $b_1^{(D)}=1$, $\int d\omega_D/p = 8$. Although $\Delta_G$ beats Uyar by $-8.0\%$ on $\mathcal W(1,1)$ (and $\Delta_G - P_1$ by $-16.4\%$), the exact 15-band SDP selects `sum_U = 1.0000, sum_D = 0.0000` (`Uyar_only = 1.14155202`, `DeltaG_only = 1.14483103`, `FREE_U+DeltaG = 1.14155170`). On the binding region $\{p,q \le 0.85\}$, Uyar's $\tilde\phi/\sin^2\phi$ is the unique global LP optimum over the entire odd positive-Legendre cone $\mathcal K_+$.
-2. **Generalized `App. E (E5)–(E8)`** ([prover1_appE_barrier_audit.py](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_appE_barrier_audit.py)):
+2. **Generalized `App. E (E5)–(E8)`** ([prover1_appE_barrier_audit.py](prover1_appE_barrier_audit.py)):
    - Allowing non-power-law $H(x) = H_0 x^{-p}(1+c_1 x)/(1+c_1)$ and decoupled $r_y, r_z < 1$ (with exact scaling $r_S / \sqrt{r_y r_z}$) collapses back to $r_y = r_z = 0.9999$, $c_1 \approx 0$ across all $Q \in \{10,14,16,20,28\}$ ($\Delta R_J \in [+1.2\times 10^{-5}, +6.2\times 10^{-5}]$); $Q=14$ is the unique integer optimum.
-3. **Sharpness of $c_0 = 1/9$ in `(16c)`** ([prover1_c0_16c_true_R.py](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_c0_16c_true_R.py)):
+3. **Sharpness of $c_0 = 1/9$ in `(16c)`** ([prover1_c0_16c_true_R.py](prover1_c0_16c_true_R.py)):
    - Although rank-1 $N=1$ (`sech^{3/2}`) attains $c_0 = 17/125 = 0.136$, exact sine-basis spectral diagonalization of $H_0^1(-L,L)$ dual LT eigenstates ($s_k = |E_k|$) converges monotonically down to $1/9 = 0.111111$ (`V = 250 sech^2`: `0.111461`; `V = 150 e^{-x^2/4}`: `0.111465`, gap $+0.00035$).
-4. **Rank-1 `3x3` basis & optimality of convex $(z-a)_+$** ([prover1_RX_3x3_basis_sdp.json](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_RX_3x3_basis_sdp.json)):
+4. **Rank-1 `3x3` basis & optimality of convex $(z-a)_+$** ([prover1_RX_3x3_basis_sdp.json](prover1_RX_3x3_basis_sdp.json)):
    - Across all 5 orthogonalized `f_2(r)` modes, $A - gg^T/W$ has eigenvalues `[0,0,0]` (strictly rank-1). Free nonconvex $s(z)$ ($0 \le s'(z) \le 1$) matches convex $(z-a)_+$ (`delta = +1.9e-7`). Replacing $g_{\mathrm{ang}}(r)=r$ fails obtuse-triangle cancellation ($O(A)$ divergence).
 
 **Conclusion:** Reaching $R_{1,3} < 1.129$ requires a genuinely new 3D inequality outside Uyar's `§2–3` exchange + 1D slicing decomposition.
@@ -91,8 +91,8 @@ $$K / K_{\mathrm{cl}} = [0.9219946224114045188897 \pm 4.84 \times 10^{-23}], \qq
 ---
 
 ## 5. Witness Files (Untouched, Read-Only)
-- [prover1_certL_arb.json](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_certL_arb.json)
-- [prover1_RX_L_best.npz](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_RX_L_best.npz)
-- [prover1_nash_L100_arb.json](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_nash_L100_arb.json)
-- [prover1_certG_full_arb.json](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/prover1_certG_full_arb.json)
-- [verify_certL_standalone.py](file:///C:/Users/tanma/Desktop/math-campaigns/data/campaigns/mc_06205c5891/orchestrator_runs/verify_certL_standalone.py)
+- [prover1_certL_arb.json](prover1_certL_arb.json)
+- [prover1_RX_L_best.npz](prover1_RX_L_best.npz)
+- [prover1_nash_L100_arb.json](prover1_nash_L100_arb.json)
+- [prover1_certG_full_arb.json](prover1_certG_full_arb.json)
+- [verify_certL_standalone.py](verify_certL_standalone.py)

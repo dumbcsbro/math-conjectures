@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Standalone Zero-Float Referee Verifier for `CERT L` (3D Lieb-Thirring Inequality, d=3, gamma=1)
 
 100% READ-ONLY — does NOT modify any witness JSON or `.npz` file.
 ZERO optimizer calls (no scipy, no cvxpy) and ZERO float64 inside proof checks:
-replays EVERY single mathematical step from disk using ONLY `fractions.Fraction`,
+replays all 6 certificate layers from disk (rounding float64 .npz mat_f entries at SC=10**12 into exact Fractions) using `fractions.Fraction`,
 exact integer arithmetic, and `flint.arb` (80-digit ball arithmetic):
 
   [1] App. J.1 (J2):  exact rational de Casteljau positivity for alpha = 734377/4000000
@@ -489,6 +489,9 @@ def main():
     dy_a, dz_a, ky_a, kz_a, rS_a = check_2_appE(cg["appE_cert"])
     m3_g, m5_g, sec_a, chi_a, eta_a = check_3_gengamma(cg["gengamma_cert"])
     kap_a = check_4_nash(nash)
+    den96_path = RUN_DIR / "prover1_nash_L100_den96_arb.json"
+    if den96_path.exists():
+        check_4_nash(json.loads(den96_path.read_text()))
     RX_a = check_5_RX(certL, RUN_DIR / "prover1_RX_L_best.npz")
 
     # [6/6] Exact flint.arb final combination!
