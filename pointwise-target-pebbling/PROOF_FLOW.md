@@ -1,61 +1,60 @@
 # Proof Flow: Pointwise Multi-Target Graph Pebbling Disproof
 
-A clean, end-to-end map of how the structural theory and Chvátal rank-2 counterexamples in this folder fit together—from initial problem formulation to verified Lean 4.37.1 proof.
+Complete end-to-end flow of how the campaign moved from the split-graph $`t = 2`$ proof attempt, through structural reductions and dead-end sweeps, to the Chvátal rank-2 counterexample and pure Lean 4.37.1 proof.
 
 ---
 
-## 1. Problem Setup
-
-For a finite simple undirected graph $`G = (V, E)`$, initial configuration $`C \in \mathbb{Z}_{\ge 0}^V`$, and target demand $`D \in \mathbb{Z}_{\ge 0}^V`$, let $`\partial_2 \in \{-2, 0, +1\}^{V \times 2E}`$ be the pebbling incidence matrix (column $`(u \to v)`$ has $`-2`$ at $`u`$, $`+1`$ at $`v`$).
-
-```math
-P_D(G, C) = \{m \in \mathbb{R}_{\ge 0}^{2E} : \partial_2 m \ge D - C\}, \qquad I_D(G, C) = P_D(G, C) \cap \mathbb{Z}^{2E}.
-```
-
-For $`T = \{0, 1, 2\}`$, $`D = e_0 + e_1 + e_2`$, and assisted configurations $`C_r = C + \sum_{o \in T \setminus \{r\}} e_o`$:
-- **Pointwise Weak Conjecture:** $`P_D(G, C) \ne \emptyset`$ and $`I_{3e_r}(G, C_r) \ne \emptyset`$ ($`\forall r \in T`$) $`\implies I_D(G, C) \ne \emptyset`$.
-- **Pointwise Strong (Unassisted) Conjecture:** $`C`$ sequentially solves $`3e_r`$ ($`\forall r \in T`$) $`\implies C`$ sequentially solves $`D`$.
-
----
-
-## 2. Structural Deduction Flow
+## 1. Full Campaign Arc (From Log to Disproof)
 
 ```text
-[Step 1] Acyclic Flow Equivalence (Prop. 2.1)
-         I_D(G, C) != empty  <==>  C sequentially pebbles D
-         (Directed-cycle peeling on min-cost integer flow => DAG support)
+[Phase 1] Split-Graph t = 2 Track (Case 1 proved, Case 2 mostly proved, Case 3 open)
+          - Attempted general proof via bidirectional assumption-chasing (->, <-, <->)
+          - Built general structural reductions: E1-E3a, THM-SEP, CLIQUE-BYPASS, DISJOINT-I0-LB
                 |
                 v
-[Step 2] Strict Forest & Pure Dyadic Basis Theorem (Thm. 2.2)
-         Every min-cost LP vertex m* of P_D has forest support meeting supp(D),
-         |det(B)| = 2^q, and m* in Z[1/2]^{2E}  (no odd / 3-torsion denominators)
+[Phase 2] Cross-Field Injection (Advanced LP / Flow / Modular ILP / Hypergraphs)
+          - Recast pebbling as integer flow: partial_2 m >= D - C
+          - Tested 3-/4-/6-uniform hypergraphs & GPU sieves (revealed why naive sweeps fail)
+          - Halted brute-force sweeps -> demanded theoretical pruning + pure theory
                 |
                 v
-[Step 3] Auxiliary-Pebble Peeling Theorem (Thm. 3.1)
-         Assisted lifts C_r -> 3e_r either solve D directly, OR peel down
-         to unassisted integral flows solving D^(r) = 2e_r + e_{pi(r)}
+[Phase 3] Positive Structural Collapse (Sections 2-3 of Preprint)
+          (A) Acyclic Flow Equivalence (Prop. 2.1):
+              I_D(G, C) != empty  <==>  C sequentially pebbles D
+          (B) Strict Forest & Pure Dyadic Basis Theorem (Thm. 2.2):
+              Min-cost LP vertex m* has forest support meeting supp(D),
+              |det(B)| = 2^q, m* in Z[1/2]^{2E}  (kills all odd / 3-torsion denominators)
+          (C) Auxiliary-Pebble Peeling Theorem (Thm. 3.1):
+              Assisted lifts C_r -> 3e_r either solve D directly, OR peel down
+              to unassisted integral flows solving D^(r) = 2e_r + e_{pi(r)}
+          (D) Zero-Loss Convex Recombination & Rank-1 Cut Elimination (Thm. 3.2):
+              D in conv{D^(0), D^(1), D^(2)}
+              ==> LP_D is automatically implied by the 3 assisted lifts
+              ==> NO rank-1 Chvatal-Gomory cut (any denominator) can prove I_D = empty
                 |
                 v
-[Step 4] Zero-Loss Convex Recombination & Rank-1 Cut Elimination (Thm. 3.2)
-         D in conv{D^(0), D^(1), D^(2)}
-         ==> LP_D is automatically implied by the 3 assisted lifts
-         ==> NO rank-1 Chvatal-Gomory cut (any denominator) can prove I_D = empty
+[Phase 4] Sharpest Subcase Test -> Counterexample Breakthrough!
+          - Tested the irreducible Route-A wall: half-integral unassisted transfer
+            (2e_1 + e_0, 2e_2 + e_0 ==> e_0 + e_1 + e_2)
+          - Isolated tight-potential matching-conflict obstruction (Phi_T(C) = Phi_T(D))
+            on even cells C(u) = 2 and degree-2 hubs C(h) = 0
                 |
                 v
-[Step 5] Tight-Potential Reduction (Phi_T(v) = 2^{-d_T(v)})
-         If Phi_T(C) == Phi_T(D), every feasible flow satisfies exact equality
-         and uses ONLY strictly distance-decreasing arcs (U -> H -> T)
+[Phase 5] Ladder of Exact Refutations (Chvatal Rank 2)
+          n = 10 (k = 2) -> n = 12 (half-integral) -> n = 15 (MINIMAL D = e_0+e_1+e_2)
+          -> n = 17 (twin-free) -> n = 18 (strictly private hubs, rainbow-free)
                 |
                 v
-[Step 6] Chvatal Rank-2 Matching-Conflict Obstruction (Thm. 4.1)
-         Test the irreducible rank >= 2 edge case on even cells C(u) = 2
-         and degree-2 hubs C(h) = 0 with edge-disjoint perfect matchings
-         ==> Refutes both Pointwise Weak and Pointwise Strong!
+[Phase 6] Staged Verification & Formalization Lock-In
+          1. Exact statement (Pointwise Weak & Strong vs. Extremal)
+          2. Standalone exact Python (Fraction + integer exhaustion + HiGHS presolve=False)
+          3. Pure Lean 4.37.1 kernel proof (zero Mathlib, zero sorry)
+          4. LaTeX preprint + 7-page PDF + public math-conjectures bundle
 ```
 
 ---
 
-## 3. Ladder of Matching-Conflict Counterexamples
+## 2. Ladder of Matching-Conflict Counterexamples
 
 | Certificate | $`n`$ | $`\lvert E \rvert`$ | $`\sum C`$ | Role in Proof Flow | Verified In |
 |---|---:|---:|---:|---|---|
@@ -67,7 +66,7 @@ For $`T = \{0, 1, 2\}`$, $`D = e_0 + e_1 + e_2`$, and assisted configurations $`
 
 ---
 
-## 4. Exact Rank-2 Kill on `CERT-N15-WEAK` ($`n = 15`$)
+## 3. Exact Rank-2 Kill on `CERT-N15-WEAK` ($`n = 15`$)
 
 1. **Unassisted lifts pass:** Firing all 6 cells along $`M_0`$ puts 2 pebbles on each of $`a_1, a_2, a_3`$, which fire to $`0`$ ($`3e_0`$) or $`2`$ ($`3e_2`$). Firing along $`M_1`$ puts 2 pebbles on each of $`b_1, b_2, b_3`$, which fire to $`1`$ ($`3e_1`$).
 2. **Exact LP feasibility:** Averaging the three lift move vectors with weight $`1/3`$ yields $`\bar{m} \in P_D(G_{15}, C_{15})`$ with cost $`9`$.
@@ -77,7 +76,7 @@ For $`T = \{0, 1, 2\}`$, $`D = e_0 + e_1 + e_2`$, and assisted configurations $`
 
 ---
 
-## 5. Verification Chain
+## 4. Verification Chain
 
 1. **Pure Python exactness:** [`disprove_conjecture.py`](disprove_conjecture.py) verifies all sequential moves, exact `Fraction` LP witness (`cost = 9`), and exhaustive pure-integer zero-loss checks (`64` states on `n = 15`, `729` on `n = 18`).
 2. **MILP cross-check:** SciPy HiGHS with `presolve=False` confirms `IP status=2` (infeasible) and `LP obj=9.0` (*note: SciPy 1.12.0 HiGHS `presolve=True` falsely returns `0.5` fractional solutions on `n = 15` and `n = 17`*).
