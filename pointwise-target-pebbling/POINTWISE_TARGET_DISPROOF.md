@@ -3,7 +3,10 @@
 **Status:** **DISPROVED** (exact rational `Fraction` arithmetic + exact pure-integer exhaustion + independent SciPy HiGHS cross-check with `presolve=False`).  
 **Verification script:** [`disprove_conjecture.py`](disprove_conjecture.py)
 
-> **Scope note:** This refutes the **pointwise** conjectures (fixed configuration $`C`$). It does **not** refute the strictly weaker **extremal** Target Pebbling inequality $`\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)`$, which quantifies over all configurations of size $`\pi(G, |D| e_r)`$.
+> **Scope note & independent context:** This work refutes the **pointwise** conjectures (fixed configuration $`C`$). The strictly weaker **extremal** Target Pebbling Conjecture $`\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)`$ was recently refuted independently (William Lundberg's December 26, 2026 preprint and the `1337isnot1337` note). Taking a **different, structural approach**, our contribution is distinct and complementary:
+> 1. **Minimal Pointwise Obstruction:** While the extremal refutations require 92–914 vertices and thousands of pebbles, our construction isolates the exact minimal pointwise failure at **15 vertices, 21 edges, and 12 pebbles** (plus smaller rank-2 cut examples down to $`n = 10`$).
+> 2. **LP Integrality Gap Characterization:** We explicitly identify the **Chvátal rank-2 lock** that defeats all rank-1 cuts and fools standard Linear Programming relaxations (and HiGHS presolve), explaining the underlying combinatorial mechanism cleanly.
+> 3. **Zero-Dependency Lean 4 Kernel Proof:** Our certificate is verified in pure Lean 4 core (`v4.37.1`) without Mathlib or multi-agent orchestration overhead.
 
 ---
 

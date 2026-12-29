@@ -34,7 +34,7 @@ We investigate the pointwise multi-target graph pebbling conjectures for a deman
 
 We first establish two structural theorems that collapse the apparent algebraic complexity of the problem. First, every extreme point $m^*$ of the minimum-cost face of the LP relaxation $P_D$ is supported on an undirected forest with purely dyadic coordinates $m^* \in \Z[1/2]_{\ge 0}^{2E}$, ruling out all odd denominators (including $3$-torsion) in optimal LP vertices. Second, via an acyclic peeling-walk construction, we prove the Auxiliary-Pebble Peeling Theorem: the three assisted integral lifts $C_r \to 3e_r$ either directly yield an integral solution to $D$ or peel down to unassisted integral flows solving $D^{(r)} = 2e_r + e_{\pi(r)}$ for some map $\pi : T \to T$. Because $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, this proves that $\mathrm{LP}_D$ feasibility is automatically implied by the lifts and eliminates every rank-1 Chv\'atal--Gomory cutting plane of any rational denominator.
 
-We then show that this reduction is sharp: the pointwise weak and strong conjectures fail at Chv\'atal--Gomory rank 2. We construct explicit, pen-and-paper verifiable counterexamples at $n = 15$ ($|E| = 21$, $\sum C = 12$) and strictly private-hub, twin-free counterexamples at $n = 17$ and $n = 18$, alongside minimal refutations for the two-target case ($n = 10$) and the half-integral unassisted transfer lemma ($n = 12$). Every counterexample satisfies the strongest possible hypotheses---all unassisted sequential pebbling lifts $C \to 3e_r$ pass---while violating even the static integer flow relaxation $\mathrm{IP}_D$. Finally, we distinguish these pointwise refutations from the strictly weaker extremal pebbling-number inequality $\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)$, which remains open.
+We then show that this reduction is sharp: the pointwise weak and strong conjectures fail at Chv\'atal--Gomory rank 2. We construct explicit, pen-and-paper verifiable counterexamples at $n = 15$ ($|E| = 21$, $\sum C = 12$) and strictly private-hub, twin-free counterexamples at $n = 17$ and $n = 18$, alongside minimal refutations for the two-target case ($n = 10$) and the half-integral unassisted transfer lemma ($n = 12$). Every counterexample satisfies the strongest possible hypotheses---all unassisted sequential pebbling lifts $C \to 3e_r$ pass---while violating even the static integer flow relaxation $\mathrm{IP}_D$. Finally, we place these pointwise refutations alongside the recent independent refutations of the strictly weaker extremal pebbling-number inequality $\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)$ (William Lundberg, December 26, 2026; and the \texttt{1337isnot1337} note), highlighting our distinct structural approach: a minimal $15$-vertex, $21$-edge, $12$-pebble obstruction, an explicit Chv\'atal rank-2 LP integrality-gap characterization, and a zero-dependency pure Lean 4 kernel proof.
 \end{abstract}
 
 \section{Introduction and Problem Formulation}
@@ -231,12 +231,19 @@ Certificate ID & $n$ & $|E|$ & $\sum C$ & Unassisted Lifts & Exact $\mathrm{LP}_
 During numerical cross-checking with SciPy 1.12.0 (\texttt{scipy.optimize.milp}), running HiGHS with default \texttt{presolve=True} falsely reported \texttt{status = 0} (optimal) with half-integral coordinates $0.5$ on \texttt{CERT-N15-WEAK} and \texttt{CERT-N17-ASYM} despite explicit integrality constraints. Disabling presolve (\texttt{presolve=False}) immediately restores \texttt{status = 2} (infeasible). To eliminate all reliance on floating-point MILP solvers, the minimal $n = 15$ disproof has additionally been formalized in pure Lean 4 (zero external dependencies, zero \texttt{sorry}).
 \end{remark}
 
-\section{Concluding Remarks: The Open Extremal Boundary}
+\section{Concluding Remarks: Relation to Recent Extremal Refutations}
 
-While the $n = 15$ and $n = 18$ counterexamples completely refute all pointwise variants of the multi-target pebbling conjecture (assisted or unassisted, static flow or sequential, fixed $k = 3$ or general $k \ge 2$), they do \emph{not} refute the strictly weaker \emph{extremal pebbling-number inequality}
+While the $n = 15$ and $n = 18$ counterexamples completely refute all pointwise variants of the multi-target pebbling conjecture (assisted or unassisted, static flow or sequential, fixed $k = 3$ or general $k \ge 2$), they address a different mechanism from the strictly weaker \emph{extremal pebbling-number inequality}
 \[
 \pi(G, D) \le \max_{r \in \supp(D)} \pi(G, |D| e_r),
 \]
-where $\pi(G, D)$ denotes the smallest integer $N$ such that \emph{every} configuration $C$ of size $\sum_v C(v) = N$ solves $D$. On $G_{15}$, our counterexample has $\sum C_{15} = 12$, whereas $\pi(G_{15}, 3e_r)$ is substantially larger because worst-case configurations can concentrate odd remainders across all $15$ vertices. Determining whether a blown-up matching-conflict gadget can separate $\pi(G, D)$ from $\max_{r \in T} \pi(G, |D|e_r)$ remains open.
+where $\pi(G, D)$ denotes the smallest integer $N$ such that \emph{every} configuration $C$ of size $\sum_v C(v) = N$ solves $D$. That extremal conjecture was recently refuted independently in William Lundberg's December 26, 2026 preprint and in the \texttt{1337isnot1337} note.
+
+Our work takes a \emph{different, structural approach} and contributes three complementary results:
+\begin{enumerate}
+    \item \textbf{Minimal Pointwise Obstruction:} Whereas the extremal refutations require $92$--$914$ vertices and thousands of pebbles, our construction isolates the exact minimal pointwise failure at $15$ vertices, $21$ edges, and $12$ pebbles (alongside smaller rank-2 cut examples down to $n = 10$).
+    \item \textbf{LP Integrality Gap Characterization:} We explicitly identify the Chv\'atal rank-2 lock that defeats all rank-1 cuts and fools standard Linear Programming relaxations (and HiGHS presolve), explaining the underlying matching-conflict mechanism cleanly.
+    \item \textbf{Zero-Dependency Lean 4 Kernel Proof:} Our $n = 15$ certificate is verified in pure Lean 4 core (no Mathlib, no \texttt{sorry}, and no multi-agent orchestration overhead).
+\end{enumerate}
 
 \end{document}
