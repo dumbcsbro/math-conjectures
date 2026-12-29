@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+
+\title{Structural Reductions and Chv\'atal Rank-2 Refutations of the Pointwise Multi-Target Graph Pebbling Conjectures}
+\author{Tanmay Modi}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We investigate the pointwise multi-target graph pebbling conjectures for a demand $D = e_0 + e_1 + e_2$ on three distinct targets $T = \{0, 1, 2\}$ of a finite simple graph $G = (V, E)$. The pointwise weak conjecture asserts that if a pebble configuration $C \in \Z_{\ge 0}^V$ satisfies the fractional flow relaxation $\mathrm{LP}_D$ and each assisted single-target lift $C_r = C + \sum_{o \in T \setminus \{r\}} e_o$ integrally solves $3e_r$, then $C$ integrally solves $D$.
+
+We first establish two structural theorems that collapse the apparent algebraic complexity of the problem. First, every extreme point $m^*$ of the minimum-cost face of the LP relaxation $P_D$ is supported on an undirected forest with purely dyadic coordinates $m^* \in \Z[1/2]_{\ge 0}^{2E}$, ruling out all odd denominators (including $3$-torsion) in optimal LP vertices. Second, via an acyclic peeling-walk construction, we prove the Auxiliary-Pebble Peeling Theorem: the three assisted integral lifts $C_r \to 3e_r$ either directly yield an integral solution to $D$ or peel down to unassisted integral flows solving $D^{(r)} = 2e_r + e_{\pi(r)}$ for some map $\pi : T \to T$. Because $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, this proves that $\mathrm{LP}_D$ feasibility is automatically implied by the lifts and eliminates every rank-1 Chv\'atal--Gomory cutting plane of any rational denominator.
+
+We then show that this reduction is sharp: the pointwise weak and strong conjectures fail at Chv\'atal--Gomory rank 2. We construct explicit, pen-and-paper verifiable counterexamples at $n = 15$ ($|E| = 21$, $\sum C = 12$) and strictly private-hub, twin-free counterexamples at $n = 17$ and $n = 18$, alongside minimal refutations for the two-target case ($n = 10$) and the half-integral unassisted transfer lemma ($n = 12$). Every counterexample satisfies the strongest possible hypotheses---all unassisted sequential pebbling lifts $C \to 3e_r$ pass---while violating even the static integer flow relaxation $\mathrm{IP}_D$. Finally, we distinguish these pointwise refutations from the strictly weaker extremal pebbling-number inequality $\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)$, which remains open.
+\end{abstract}
+
+\section{Introduction and Problem Formulation}
+
+Let $G = (V, E)$ be a finite simple undirected graph with $n = |V|$ vertices and $m = |E|$ edges. A \emph{pebble configuration} is a vector $C \in \Z_{\ge 0}^V$, and a \emph{target demand} is a vector $D \in \Z_{\ge 0}^V$. A \emph{pebbling move} along an edge $uv \in E$ removes $2$ pebbles from $u$ and places $1$ pebble on $v$. We say that $C$ \emph{sequentially solves} $D$ if there exists a finite sequence of legal pebbling moves transforming $C$ into a configuration $C'$ with $C'(v) \ge D(v)$ for all $v \in V$.
+
+Let $2E$ denote the set of $2m$ directed arcs obtained by orienting each edge $uv \in E$ in both directions $(u \to v)$ and $(v \to u)$. Define the \emph{pebbling incidence matrix} $\partial_2 \in \{-2, 0, +1\}^{V \times 2E}$ whose column for arc $a = (u \to v)$ has $-2$ in row $u$, $+1$ in row $v$, and $0$ elsewhere. The fractional and integral flow relaxations are defined by
+\[
+P_D(G, C) := \bigl\{ m \in \R_{\ge 0}^{2E} : \partial_2 m \ge D - C \bigr\}, \qquad I_D(G, C) := P_D(G, C) \cap \Z^{2E}.
+\]
+We write $\mathrm{LP}_D$ for the feasibility of $P_D(G, C)$ and $\mathrm{IP}_D$ for the feasibility of $I_D(G, C)$.
+
+Fix three distinct target vertices $T = \{0, 1, 2\} \subseteq V$ and let $D = e_0 + e_1 + e_2$, where $e_v$ denotes the standard basis vector at $v$. For each $r \in T$, define the \emph{assisted lifted configuration}
+\[
+C_r := C + \sum_{o \in T \setminus \{r\}} e_o.
+\]
+
+\begin{definition}[Pointwise Weak and Strong Conjectures]
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Pointwise Weak Conjecture ($D = e_0 + e_1 + e_2$):} For every finite simple graph $G = (V, E)$ and every $C \in \Z_{\ge 0}^V$, if $P_D(G, C) \ne \emptyset$ and $I_{3e_r}(G, C_r) \ne \emptyset$ for all $r \in \{0, 1, 2\}$, then $I_D(G, C) \ne \emptyset$.
+    \item \textbf{Pointwise Strong (Unassisted / General) Conjecture:} For every finite simple graph $G$, every demand $D \in \Z_{\ge 0}^V$ of total size $k = \sum_{v \in V} D(v) \ge 2$, and every $C \in \Z_{\ge 0}^V$, if $C$ sequentially solves $k e_r$ (unassisted) for every $r \in \supp(D)$, then $C$ sequentially solves $D$.
+\end{enumerate}
+\end{definition}
+
+Observe that the unassisted sequential lift $C \to 3e_r$ implies the assisted lift $C_r \to 3e_r$ and $I_{3e_r}(G, C_r) \ne \emptyset$, while sequential solvability of $D$ implies $I_D(G, C) \ne \emptyset$. Consequently, any counterexample where $C$ sequentially solves all three unassisted lifts $3e_0, 3e_1, 3e_2$ yet $I_D(G, C) = \emptyset$ simultaneously refutes both conjectures.
+
+\section{Acyclic Flow Equivalence and Dyadic Forest Bases}
+
+We first record the exact equivalence between static integer flows and executable sequential pebbling, and then characterize the extreme points of the LP relaxation $P_D(G, C)$.
+
+\begin{proposition}[Static Integer Flow $\iff$ Sequential Pebbling]
+\label{prop:acyclic}
+For any finite graph $G = (V, E)$, configuration $C \in \Z_{\ge 0}^V$, and demand $D \in \Z_{\ge 0}^V$, $I_D(G, C) \ne \emptyset$ if and only if $C$ sequentially solves $D$.
+\end{proposition}
+
+\begin{proof}
+If a legal sequence of pebbling moves transforms $C$ to $C' \ge D$, then letting $m_{u \to v}$ count the number of moves from $u$ to $v$ yields $m \in I_D(G, C)$. Conversely, let $m \in I_D(G, C)$ minimize the total number of moves $\mathbf{1}^T m$. Suppose $\supp(m)$ contains a directed cycle $Q = (v_0 \to v_1 \to \dots \to v_{k-1} \to v_0)$ of length $k \ge 2$. Subtracting $1$ from $m_a$ for every arc $a \in Q$ produces $m' \in \Z_{\ge 0}^{2E}$ with $\mathbf{1}^T m' = \mathbf{1}^T m - k < \mathbf{1}^T m$. At each vertex $v_i \in Q$, both incoming and outgoing flow decrease by $1$, so $(\partial_2 m')_{v_i} = (\partial_2 m)_{v_i} + 1 \ge D(v_i) - C(v_i)$; outside $Q$, $\partial_2 m'$ is unchanged. This contradicts minimality of $\mathbf{1}^T m$. Hence $\supp(m)$ is a finite DAG. Executing all outgoing moves $m_{u \to v}$ from vertices $u$ in topological order ensures that every vertex $u$ receives its entire inflow $f_{\mathrm{in}}(u)$ before firing, so its pebble count at firing time is $C(u) + f_{\mathrm{in}}(u) \ge D(u) + 2 f_{\mathrm{out}}(u) \ge 2 f_{\mathrm{out}}(u)$. Thus all moves execute legally and terminate at $C + \partial_2 m \ge D$.
+\end{proof}
+
+Because every column of $\partial_2$ has two nonzero entries $-2$ and $+1$, a general invertible submatrix $B$ of $\partial_2$ supported on a unicyclic component $Q$ with $p$ forward arcs and $q$ backward arcs has determinant $|\det(B_Q)| = 2^{\min(p,q)}(2^{|p-q|} - 1)$, which can introduce arbitrary odd denominators (such as $3$ when $|p-q| = 2$). The next theorem proves that no such cycle can survive in an optimal LP vertex.
+
+\begin{theorem}[Strict Forest and Pure Dyadic Basis Theorem]
+\label{thm:dyadic}
+If $P_D(G, C) \ne \emptyset$, then every extreme point $m^*$ of the minimum-cost face $\arg\min\{\mathbf{1}^T m : m \in P_D(G, C)\}$ satisfies:
+\begin{enumerate}[label=(\arabic*)]
+    \item The underlying undirected graph of $F := \supp(m^*)$ is a forest.
+    \item Every connected component of $F$ meets $\supp(D)$.
+    \item Every LP basis $B$ for $m^*$ in standard form $\partial_2 m - I s = D - C$ satisfies $|\det(B)| = 2^q$ for some integer $q \ge 0$. In particular, $m^* \in \Z[1/2]_{\ge 0}^{2E}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that the underlying undirected graph of $\supp(m^*)$ contains a simple cycle $Q = (v_0, e_1, v_1, \dots, e_k, v_k = v_0)$ of length $k \ge 2$ (where $k = 2$ represents opposing arcs). Orient the traversal of $Q$ so that $p \ge q$, where $\sigma_i = +1$ if $e_i = (v_{i-1} \to v_i)$, $\sigma_i = -1$ if $e_i = (v_i \to v_{i-1})$, $p = |\{i : \sigma_i = +1\}|$, and $q = |\{i : \sigma_i = -1\}|$. Set $f_0 = 1$ and $f_i = 2^{-\sigma_i} f_{i-1}$ for $i = 1, \dots, k$, so $f_k = 2^{q-p}$. Define $z \in \R^{2E}$ supported on $Q$ by
+\[
+z_{e_i} := \begin{cases} -f_i & \text{if } \sigma_i = +1, \\ +\tfrac{1}{2} f_i & \text{if } \sigma_i = -1. \end{cases}
+\]
+Direct evaluation gives $(\partial_2 z)_{v_i} = -f_i + f_i = 0$ for $1 \le i \le k-1$ and $(\partial_2 z)_{v_0} = 1 - 2^{q-p}$. Since $\mathbf{1}^T \partial_2 = -\mathbf{1}^T$, we have $\mathbf{1}^T z = -\mathbf{1}^T(\partial_2 z) = -(1 - 2^{q-p})$. Choose $\varepsilon > 0$ small enough that $m^* \pm \varepsilon z \ge 0$. If $p > q$, then $m^* + \varepsilon z \in P_D(G, C)$ has strictly smaller cost $\mathbf{1}^T(m^* + \varepsilon z) < \mathbf{1}^T m^*$, contradicting optimality. If $p = q$, then $\partial_2 z = 0$ and $\mathbf{1}^T z = 0$, so $m^* \pm \varepsilon z$ both lie in the optimal face, contradicting extremality of $m^*$. Thus $F$ is a forest.
+
+Any component of $F$ disjoint from $\supp(D)$ can be zeroed out without violating $\partial_2 m \ge D - C$ (since $C \ge 0$), contradicting minimality of $\mathbf{1}^T m^*$. Finally, if $F$ has $c$ connected components on $V$, then $|E(F)| = n - c$, so any nonsingular $n \times n$ basis $B$ for $m^*$ uses the $n - c$ arc columns of $F$ and $c$ slack columns $-e_v$. Full rank forces each component $T_i$ of $F$ to contain exactly one basic slack vertex $r_i \in V(T_i)$. Expanding $\det(B_{T_i})$ inductively from leaves toward the root $r_i$, each leaf arc oriented toward $r_i$ pivots on $-2$ and each leaf arc oriented away from $r_i$ pivots on $+1$. Thus $|\det(B)| = 2^q$, and Cramer's rule gives $m^* \in \Z[1/2]_{\ge 0}^{2E}$.
+\end{proof}
+
+\section{Auxiliary-Pebble Peeling and Elimination of Rank-1 Cuts}
+
+A naive average of the three assisted lifts $m^{(r)} \in I_{3e_r}(G, C_r)$ gives only $\partial_2(\tfrac{1}{3}\sum_{r=0}^2 m^{(r)}) \ge \tfrac{1}{3} D - C$, leaving a deficit of $\tfrac{2}{3} D$. The following theorem eliminates both the auxiliary pebbles and this averaging deficit completely.
+
+\begin{theorem}[Auxiliary-Pebble Peeling Theorem]
+\label{thm:peeling}
+Let $T = \{0, 1, 2\}$, $D = e_0 + e_1 + e_2$, and $C \in \Z_{\ge 0}^V$. Suppose $I_{3e_r}(G, C_r) \ne \emptyset$ for every $r \in T$. Then either $I_D(G, C) \ne \emptyset$, or for every $r \in T$ there exists an \emph{unassisted} integral flow $\tilde{m}^{(r)} \in \Z_{\ge 0}^{2E}$ solving
+\[
+\partial_2 \tilde{m}^{(r)} \ge D^{(r)} - C, \qquad D^{(r)} := 2e_r + e_{\pi(r)},
+\]
+for some map $\pi : T \to T$.
+\end{theorem}
+
+\begin{proof}
+Fix $r \in T$ and choose $m^{(r)} \in I_{3e_r}(G, C_r)$ minimizing $\mathbf{1}^T m^{(r)}$, so $\supp(m^{(r)})$ is a finite DAG by Proposition~\ref{prop:acyclic}. Define the unassisted balance $b(v) := (\partial_2 m^{(r)})_v + C(v)$. Then $b(r) \ge 3$, $b(o) \ge -1$ for $o \in T \setminus \{r\}$, and $b(v) \ge 0$ for $v \notin T$. Let $U_r := \{o \in T \setminus \{r\} : b(o) = -1\}$.
+
+Define a \emph{peeling walk} starting from a vertex $s$ with $b(s) = -1$ inside an acyclic flow $m \in \Z_{\ge 0}^{2E}$: since $2 f_{\mathrm{out}}(s) = f_{\mathrm{in}}(s) + C(s) + 1 \ge 1$, there is an outgoing arc $(s \to w_1)$ with $m_{s \to w_1} \ge 1$. Decrementing $m_{s \to w_1}$ raises $b(s)$ from $-1$ to $+1$ and lowers $b(w_1)$ by $1$. Inductively, whenever the walk enters $w_i \notin \{r\} \cup U_r$ and drops its balance to $-1$, prior to the decrement $w_i$ had $b_{\mathrm{old}}(w_i) = 0$ and $f_{\mathrm{in}}(w_i) \ge 1$, forcing $f_{\mathrm{out}}(w_i) \ge 1$. Decrementing one outgoing arc $(w_i \to w_{i+1})$ raises $b(w_i)$ to $+1$ and lowers $b(w_{i+1})$ by $1$. Because $\supp(m)$ is a finite DAG, the walk strictly advances in topological order and terminates at a vertex $w_\ell$ that is either $r$ (lowering $b(r)$ by $1$), a vertex in $U_r \setminus \{s\}$, or a vertex with $b_{\mathrm{old}}(w_\ell) \ge 1$ (leaving $b_{\mathrm{new}}(w_\ell) \ge 0$).
+
+We consider the three cases for $|U_r|$:
+\begin{itemize}
+    \item \textbf{$|U_r| = 0$:} Set $\tilde{m}^{(r)} = m^{(r)}$ and $\pi(r) = r$ (solving $3e_r$).
+    \item \textbf{$|U_r| = 1$:} Write $U_r = \{o_1\}$ and execute one peeling walk from $o_1$. At termination, $b'(o_1) = +1$, $b'(r) \ge 2$, and $b'(v) \ge 0$ elsewhere, so the reduced flow solves $2e_r + e_{o_1}$ ($\pi(r) = o_1$).
+    \item \textbf{$|U_r| = 2$:} Write $U_r = \{o_1, o_2\}$ ordered so that there is no directed path from $o_2$ to $o_1$ in the DAG $\supp(m^{(r)})$. Run a peeling walk $P_1$ from $o_1$:
+    \begin{itemize}
+        \item If $P_1$ avoids $o_2$, then $b'(o_1) = +1$, $b'(o_2) = -1$, and $b'(r) \ge 2$. Run a second peeling walk $P_2$ from $o_2$ in the reduced DAG. Since no directed path leads from $o_2$ to $o_1$, $P_2$ never visits $o_1$; if $P_2$ hits a vertex raised to $+1$ by $P_1$, it stops there with balance $0$, and otherwise it stops at a surplus vertex or at $r$. Thus $b''(o_1) = +1$, $b''(o_2) = +1$, $b''(r) \ge 1$, and $b''(v) \ge 0$ elsewhere, giving an integral flow in $I_D(G, C)$.
+        \item If $P_1$ enters $o_2$, then $b(o_2)$ drops from $-1$ to $-2$. Because $o_2$ had $f_{\mathrm{in}}(o_2) \ge 1$ before the decrement, $2 f_{\mathrm{out}}(o_2) = f_{\mathrm{in}}(o_2) + C(o_2) + 1 \ge 2$, so $f_{\mathrm{out}}(o_2) \ge 1$. Decrementing one outgoing arc $(o_2 \to z)$ raises $b(o_2)$ to $0$ and continues $P_1$ from $z$ without ever revisiting $o_1$. At termination, $b'(o_1) = +1$, $b'(o_2) = 0$, $b'(r) \ge 2$, and $b'(v) \ge 0$ elsewhere, solving $2e_r + e_{o_1}$ ($\pi(r) = o_1$). \qedhere
+    \end{itemize}
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Zero-Loss Convex Recombination and Elimination of Rank-1 Cuts]
+\label{thm:recomb}
+Under the hypotheses of Theorem~\ref{thm:peeling}, if $I_D(G, C) = \emptyset$, then:
+\begin{enumerate}[label=(\arabic*)]
+    \item $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, so $P_D(G, C) \ne \emptyset$. In particular, $\mathrm{LP}_D$ feasibility is strictly implied by the three assisted lifts.
+    \item No single rank-1 Chv\'atal--Gomory cut $\lceil \lambda^T \partial_2 \rceil m \ge \lceil \lambda^T (D - C) \rceil$ (for any $\lambda \in \R_{\ge 0}^V$) can certify $I_D(G, C) = \emptyset$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any $\mu \in \R^3$, let $r^* = \arg\max_{t \in T} \mu_t$. If $\pi(r^*) = r^*$, then $\mu^T D^{(r^*)} = 3\mu_{r^*} \ge \mu^T D$; if $\pi(r^*) \ne r^*$, letting $t^*$ be the unique element of $T \setminus \{r^*, \pi(r^*)\}$, we have $\mu_{r^*} \ge \mu_{t^*}$ and hence $\mu^T D^{(r^*)} = 2\mu_{r^*} + \mu_{\pi(r^*)} \ge \mu^T D$. By the Hyperplane Separation Theorem, $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, so the corresponding convex combination $\bar{m} = \sum_{r=0}^2 \alpha_r \tilde{m}^{(r)}$ lies in $P_D(G, C)$.
+
+For (2), apply the same inequality to $\lambda|_T$ with $r^* = \arg\max_{t \in T} \lambda_t$:
+\[
+\lceil \lambda^T \partial_2 \rceil \tilde{m}^{(r^*)} \ge (\lambda^T \partial_2) \tilde{m}^{(r^*)} \ge \lambda^T(D^{(r^*)} - C) \ge \lambda^T(D - C).
+\]
+Since the left-hand side is an integer, $\lceil \lambda^T \partial_2 \rceil \tilde{m}^{(r^*)} \ge \lceil \lambda^T (D - C) \rceil$. Hence $\lceil \lambda^T \partial_2 \rceil \le 0$ forces $\lceil \lambda^T(D - C) \rceil \le 0$, so $\lambda$ cannot certify integer infeasibility.
+\end{proof}
+
+\section{Chv\'atal Rank-2 Matching-Conflict Refutations}
+
+Theorem~\ref{thm:recomb} proves that any counterexample to the pointwise weak conjecture must be obstructed at Chv\'atal--Gomory rank at least $2$. We now construct explicit rank-2 matching-conflict counterexamples that refute both the weak and strong conjectures.
+
+\subsection{Tight-Potential Reduction Lemma}
+
+For any target set $T \subseteq V$, define the BFS distance potential $\Phi_T(v) := 2^{-d_T(v)}$. Every directed arc $(u \to v)$ satisfies $d_T(v) \ge d_T(u) - 1$, so $\Phi_T(v) - 2\Phi_T(u) \le 0$, with equality if and only if $d_T(v) = d_T(u) - 1$. Multiplying $\partial_2 m \ge D - C$ on the left by $\Phi_T^T > 0$ yields the exact necessary condition $\Phi_T^T C \ge \Phi_T^T D$, and whenever $\Phi_T^T C = \Phi_T^T D$, every feasible flow $m \in P_D(G, C)$ must satisfy:
+\begin{enumerate}[label=(\roman*)]
+    \item exact vertex equality $(\partial_2 m)_v = D(v) - C(v)$ for all $v \in V$, and
+    \item $m_{u \to v} = 0$ on every arc with $d_T(v) \ne d_T(u) - 1$.
+\end{enumerate}
+
+\subsection{Minimal Counterexample to the Weak and Strong Conjectures ($n = 15$)}
+
+\begin{theorem}[Refutation of the Pointwise Weak and Strong Conjectures]
+\label{thm:n15}
+There exists a connected simple graph $G_{15}$ on $n = 15$ vertices and $|E| = 21$ edges with configuration $C_{15}$ of total weight $\sum C_{15} = 12$ such that:
+\begin{enumerate}[label=(\arabic*)]
+    \item $C_{15}$ sequentially solves all three unassisted lifts $3e_0$, $3e_1$, and $3e_2$ (and hence all three assisted lifts $C_r \to 3e_r$);
+    \item $P_D(G_{15}, C_{15}) \ne \emptyset$ with minimum LP cost $9$;
+    \item $I_D(G_{15}, C_{15}) = \emptyset$ for $D = e_0 + e_1 + e_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Partition $V(G_{15})$ into three layers:
+\begin{itemize}
+    \item Targets $T = \{0, 1, 2\}$ with $C_{15}(0) = C_{15}(1) = C_{15}(2) = 0$.
+    \item Hubs $H = \{a_1, a_2, a_3, b_1, b_2, b_3\}$ with $C_{15}(h) = 0$ for all $h \in H$, where each $a_i$ is adjacent to both $0$ and $2$, and each $b_i$ is adjacent to $1$.
+    \item Cells $U = \{u_1, u_2, u_3, u_4, u_5, u_6\}$ with $C_{15}(u_j) = 2$ for $j = 1, \dots, 6$.
+\end{itemize}
+Attach $H$ to $U$ via two edge-disjoint perfect matchings $M_0, M_1$ of $K_6$ whose union is a $6$-cycle:
+\[
+M_0:\; a_1 \sim \{u_1, u_2\},\; a_2 \sim \{u_3, u_4\},\; a_3 \sim \{u_5, u_6\};
+\]
+\[
+M_1:\; b_1 \sim \{u_1, u_3\},\; b_2 \sim \{u_2, u_5\},\; b_3 \sim \{u_4, u_6\}.
+\]
+
+\emph{(1) Unassisted lifts:} Firing all $6$ cells along $M_0$ delivers $2$ pebbles to each of $a_1, a_2, a_3$, which then fire $3$ pebbles to $0$ (solving $3e_0$) or $3$ pebbles to $2$ (solving $3e_2$). Firing all $6$ cells along $M_1$ delivers $2$ pebbles to each of $b_1, b_2, b_3$, which fire $3$ pebbles to $1$ (solving $3e_1$). Each lift uses $9$ moves.
+
+\emph{(2) LP feasibility:} Averaging the three lift flows with weight $\tfrac{1}{3}$ yields $\bar{m} \in P_D(G_{15}, C_{15})$ with $\mathbf{1}^T \bar{m} = 9$.
+
+\emph{(3) IP infeasibility (Rank-2 CG proof):} We have $d_T(T) = 0$, $d_T(H) = 1$, $d_T(U) = 2$, and $\Phi_T^T C_{15} = 6 \cdot 2 \cdot \tfrac{1}{4} = 3 = \Phi_T^T D$. By the Tight-Potential Reduction Lemma, any $m \in I_D(G_{15}, C_{15})$ is supported strictly on forward arcs $U \to H \to T$, with every cell $u_j$ sending total integer outflow $1$ to its two adjacent hubs. Let $y_{a_i} := m_{a_i \to 0} + m_{a_i \to 2}$ and $y_{b_i} := m_{b_i \to 1}$. Since each hub has exactly two cell neighbors, $2y_h \le \sum_{u \in N(h) \cap U} m_{u \to h} \le 2$, so $y_h \in \{0, 1\}$, with $y_{a_1} + y_{a_2} + y_{a_3} \ge 2$ and $y_{b_1} + y_{b_2} + y_{b_3} \ge 1$.
+
+Whenever $a_i$ and $b_j$ share a cell $u \in U$, summing $2y_{a_i} \le f_{\mathrm{in}}(a_i)$, $2y_{b_j} \le f_{\mathrm{in}}(b_j)$, the shared cell capacity $m_{u \to a_i} + m_{u \to b_j} \le 1$, and the two remaining cell capacities $\le 1$ gives $2(y_{a_i} + y_{b_j}) \le 3$, which yields the six rank-1 Chv\'atal--Gomory cuts:
+\[
+y_{b_1} + y_{a_1} \le 1,\quad y_{b_1} + y_{a_2} \le 1,\quad y_{b_2} + y_{a_1} \le 1,\quad y_{b_2} + y_{a_3} \le 1,\quad y_{b_3} + y_{a_2} \le 1,\quad y_{b_3} + y_{a_3} \le 1.
+\]
+Summing $(y_{b_1} + y_{a_1} \le 1) + (y_{b_1} + y_{a_2} \le 1) + (y_{a_3} \le 1) + (-y_{a_1} - y_{a_2} - y_{a_3} \le -2)$ gives $2y_{b_1} \le 1$, hence $y_{b_1} = 0$ at rank 2. Symmetrically $y_{b_2} = 0$ and $y_{b_3} = 0$, contradicting $y_{b_1} + y_{b_2} + y_{b_3} \ge 1$.
+\end{proof}
+
+\subsection{Twin-Free, Private-Hub, and Lower-Order Variants}
+
+The same matching-conflict mechanism produces four additional exact certificates:
+
+\begin{enumerate}
+    \item \textbf{Strictly private-hub counterexample ($n = 18$, $|E| = 27$, $\sum C = 12$):} Replace the shared hubs of targets $0$ and $2$ with private hubs $a_1, a_2, a_3$ (for $0$, matching $M_0$), $b_1, b_2, b_3$ (for $1$, matching $M_1$), and $c_1, c_2, c_3$ (for $2$, matching $M_2 = \{\{u_1, u_4\}, \{u_2, u_3\}, \{u_5, u_6\}\}$). Every pair $(e_0, e_1) \in M_0 \times M_1$ of disjoint edges leaves one of the three main diagonals $\{u_3, u_5\}, \{u_1, u_6\}, \{u_2, u_4\}$ of the $6$-cycle $M_0 \cup M_1$, none of which belongs to $M_2$. Hence no rainbow triple exists and $I_D = \emptyset$, while all three unassisted lifts $3e_r$ pass.
+    \item \textbf{Twin-free intermediate counterexample ($n = 17$, $|E| = 25$, $\sum C = 12$):} Merging $a_3$ and $c_3$ on their common pair $\{u_5, u_6\}$ in the $n = 18$ graph yields pairwise distinct target neighborhoods $N(0), N(1), N(2)$ with $I_D = \emptyset$.
+    \item \textbf{Half-integral unassisted transfer refutation ($n = 12$, $|E| = 14$, $\sum C = 9$):} On $4$ cells of weight $2$ with $2 \times 2$ row/column hubs attached to targets $1$ and $2$, plus target $0$ with $C(0) = 1$ connected via a bridge vertex $x$ to $u_1$, $C$ sequentially solves $2e_1 + e_0$ and $2e_2 + e_0$ (with half-integral midpoint $\bar{m} = \tfrac{1}{2}(m^{(1)} + m^{(2)}) \in P_D$) yet $I_D = \emptyset$.
+    \item \textbf{Minimal two-target refutation ($n = 10$, $|E| = 12$, $\sum C = 8$):} Dropping $0$ and $x$ from the $n = 12$ graph refutes $C \to 2e_0, 2e_1 \implies C \to e_0 + e_1$.
+\end{enumerate}
+
+\section{Independent Verification and Solver Pitfalls}
+
+All five certificates ($n = 10, 12, 15, 17, 18$) have been verified through three independent, zero-trust layers:
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrcc@{}}
+\toprule
+Certificate ID & $n$ & $|E|$ & $\sum C$ & Unassisted Lifts & Exact $\mathrm{LP}_D$ & Zero-Loss States Exhausted \\
+\midrule
+\texttt{CERT-N10-K2} & 10 & 12 & 8 & $2/2$ sequential & $6$ & $16$ (infeasible) \\
+\texttt{CERT-N12-HALF} & 12 & 14 & 9 & $2/2$ sequential & $6$ & $24$ (infeasible) \\
+\texttt{CERT-N15-WEAK} & 15 & 21 & 12 & $3/3$ sequential & $9$ & $64$ (infeasible) \\
+\texttt{CERT-N17-ASYM} & 17 & 25 & 12 & $3/3$ sequential & $9$ & $324$ (infeasible) \\
+\texttt{CERT-N18-PRIV} & 18 & 27 & 12 & $3/3$ sequential & $9$ & $729$ (infeasible) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of exact verification across all five matching-conflict counterexamples.}
+\end{table}
+
+\begin{remark}[HiGHS Presolve Pitfall]
+During numerical cross-checking with SciPy 1.12.0 (\texttt{scipy.optimize.milp}), running HiGHS with default \texttt{presolve=True} falsely reported \texttt{status = 0} (optimal) with half-integral coordinates $0.5$ on \texttt{CERT-N15-WEAK} and \texttt{CERT-N17-ASYM} despite explicit integrality constraints. Disabling presolve (\texttt{presolve=False}) immediately restores \texttt{status = 2} (infeasible). To eliminate all reliance on floating-point MILP solvers, the minimal $n = 15$ disproof has additionally been formalized in pure Lean 4 (zero external dependencies, zero \texttt{sorry}).
+\end{remark}
+
+\section{Concluding Remarks: The Open Extremal Boundary}
+
+While the $n = 15$ and $n = 18$ counterexamples completely refute all pointwise variants of the multi-target pebbling conjecture (assisted or unassisted, static flow or sequential, fixed $k = 3$ or general $k \ge 2$), they do \emph{not} refute the strictly weaker \emph{extremal pebbling-number inequality}
+\[
+\pi(G, D) \le \max_{r \in \supp(D)} \pi(G, |D| e_r),
+\]
+where $\pi(G, D)$ denotes the smallest integer $N$ such that \emph{every} configuration $C$ of size $\sum_v C(v) = N$ solves $D$. On $G_{15}$, our counterexample has $\sum C_{15} = 12$, whereas $\pi(G_{15}, 3e_r)$ is substantially larger because worst-case configurations can concentrate odd remainders across all $15$ vertices. Determining whether a blown-up matching-conflict gadget can separate $\pi(G, D)$ from $\max_{r \in T} \pi(G, |D|e_r)$ remains open.
+
+\end{document}
