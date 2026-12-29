@@ -54,7 +54,29 @@ Lock the foundation strictly in this order **before** writing a full paper or pa
 
 ---
 
-## 3. Common Failure Modes to Catch Early
+## 3. High-Entropy Conceptual Steering ("Buzzword Prompting")
+
+When an AI gets stuck grinding inside one familiar algebraic framework, the HITL prompter does **not** need a fully worked-out suggestion—dropping high-level cross-domain terms or even half-formed conceptual triggers (e.g., *"use lifting or tensors"*, *"modular hypergraph synthesis"*, *"look at subdeterminants / Graver bases / duality cones / bidirected flows"*) acts as a **deliberate exploration method** to jump the model into a different region of its representation space.
+
+### Why It Works (It's a Method, Not a Bluff)
+1. **Breaks local-minimum fixation:** Without an external perturbation, models repeatedly attempt minor tweaks to the same failing argument. A domain-shifting phrase forces a fresh reformulation of the problem.
+2. **Activates dormant structural analogies:** Mentioning *tensors*, *hypergraphs*, *lift-and-project*, or *Chvátal–Gomory rank* pulls in exact theorems (e.g., Sherali–Adams, unimodularity/dyadic bases, cutting-plane separation, hyperedge conflicts) that the model would never surface under a neutral *"try harder"* prompt.
+3. **Expands the search surface cheaply:** The prompter only pays a few words to unlock entire toolkits; the AI is responsible for testing whether the analogy actually lands or collapses.
+
+### Mandatory Guardrail (Verify or Kill Immediately)
+High-entropy steering is **only** sound when paired with ruthless verification:
+- Force the AI to either **instantiate the exact mathematical translation** (concrete inequality, reduction, or counterexample) **or** reject the analogy explicitly.
+- Never keep vague terminology once it produces a real object—strip the buzzword away and verify the resulting claim with exact arithmetic or Lean 4.
+
+### Examples That Paid Off in This Campaign
+- *"Look for unrelated methods—any topic can be useful"* → pulled in generalized flows, bidirected/binet matrices, and Chvátal–Gomory cutting planes.
+- *"Use lifting or tensors or make a new theory or find disproofs"* → triggered lift-and-project (`SA-1`) / rank-2 separation analysis and shifted focus straight to minimal matching-conflict obstructions.
+- *"Look at hypergraphs / non-P construction algorithms"* → surfaced 3-/4-uniform conflict hypergraphs and rainbow-free matching constructions (`CERT-N15-WEAK`, `CERT-N18-PRIV`).
+- *"Advanced LP and graph theory / subdeterminant & modular ILP"* → led directly to the Strict Forest & Pure Dyadic Basis Theorem ($`|\det(B)| = 2^q`$) and exact rank-1 cut elimination.
+
+---
+
+## 4. Common Failure Modes to Catch Early
 
 | Failure Mode | Symptom | HITL Fix |
 |---|---|---|
