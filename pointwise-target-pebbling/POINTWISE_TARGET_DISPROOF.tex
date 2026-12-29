@@ -34,7 +34,7 @@ We investigate the pointwise multi-target graph pebbling conjectures for a deman
 
 We first establish two structural theorems that collapse the apparent algebraic complexity of the problem. First, every extreme point $m^*$ of the minimum-cost face of the LP relaxation $P_D$ is supported on an undirected forest with purely dyadic coordinates $m^* \in \Z[1/2]_{\ge 0}^{2E}$, ruling out all odd denominators (including $3$-torsion) in optimal LP vertices. Second, via an acyclic peeling-walk construction, we prove the Auxiliary-Pebble Peeling Theorem: the three assisted integral lifts $C_r \to 3e_r$ either directly yield an integral solution to $D$ or peel down to unassisted integral flows solving $D^{(r)} = 2e_r + e_{\pi(r)}$ for some map $\pi : T \to T$. Because $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, this proves that $\mathrm{LP}_D$ feasibility is automatically implied by the lifts and eliminates every rank-1 Chv\'atal--Gomory cutting plane of any rational denominator.
 
-We then show that this reduction is sharp: the pointwise weak and strong conjectures fail at Chv\'atal--Gomory rank 2. We construct explicit, pen-and-paper verifiable counterexamples at $n = 15$ ($|E| = 21$, $\sum C = 12$) and strictly private-hub, twin-free counterexamples at $n = 17$ and $n = 18$, alongside minimal refutations for the two-target case ($n = 10$) and the half-integral unassisted transfer lemma ($n = 12$). Every counterexample satisfies the strongest possible hypotheses---all unassisted sequential pebbling lifts $C \to 3e_r$ pass---while violating even the static integer flow relaxation $\mathrm{IP}_D$. Finally, we place these pointwise refutations alongside the recent independent refutations of the strictly weaker extremal pebbling-number inequality $\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)$ (William Lundberg, December 26, 2026; and the \texttt{1337isnot1337} note), highlighting our distinct structural approach: a minimal $15$-vertex, $21$-edge, $12$-pebble obstruction, an explicit Chv\'atal rank-2 LP integrality-gap characterization, and a zero-dependency pure Lean 4 kernel proof.
+We then show that this reduction is sharp: the pointwise weak and strong conjectures fail at Chv\'atal--Gomory rank 2. We construct explicit, pen-and-paper verifiable counterexamples at $n = 15$ ($|E| = 21$, $\sum C = 12$) and strictly private-hub, twin-free counterexamples at $n = 17$ and $n = 18$, alongside minimal refutations for the two-target case ($n = 10$) and the half-integral unassisted transfer lemma ($n = 12$). Every counterexample satisfies the strongest possible hypotheses---all unassisted sequential pebbling lifts $C \to 3e_r$ pass---while violating even the static integer flow relaxation $\mathrm{IP}_D$. Finally, we place these pointwise refutations alongside the recent independent refutation of the strictly weaker extremal pebbling-number inequality $\pi(G, D) \le \max_{r \in T} \pi(G, |D| e_r)$ \cite{HHH2013,HurlbertSeddiq2024,AlconHurlbert2023,ABBH2026} by Lundberg \cite{Lundberg2026}, highlighting our distinct structural approach: a minimal $15$-vertex, $21$-edge, $12$-pebble obstruction, an explicit Chv\'atal rank-2 LP integrality-gap characterization \cite{Chvatal1973}, and a zero-dependency pure Lean 4 kernel proof.
 \end{abstract}
 
 \section{Introduction and Problem Formulation}
@@ -131,7 +131,7 @@ We consider the three cases for $|U_r|$:
 Under the hypotheses of Theorem~\ref{thm:peeling}, if $I_D(G, C) = \emptyset$, then:
 \begin{enumerate}[label=(\arabic*)]
     \item $D \in \conv\{D^{(0)}, D^{(1)}, D^{(2)}\}$, so $P_D(G, C) \ne \emptyset$. In particular, $\mathrm{LP}_D$ feasibility is strictly implied by the three assisted lifts.
-    \item No single rank-1 Chv\'atal--Gomory cut $\lceil \lambda^T \partial_2 \rceil m \ge \lceil \lambda^T (D - C) \rceil$ (for any $\lambda \in \R_{\ge 0}^V$) can certify $I_D(G, C) = \emptyset$.
+    \item No single rank-1 Chv\'atal--Gomory cut \cite{Chvatal1973} $\lceil \lambda^T \partial_2 \rceil m \ge \lceil \lambda^T (D - C) \rceil$ (for any $\lambda \in \R_{\ge 0}^V$) can certify $I_D(G, C) = \emptyset$.
 \end{enumerate}
 \end{theorem}
 
@@ -157,7 +157,7 @@ For any target set $T \subseteq V$, define the BFS distance potential $\Phi_T(v)
     \item $m_{u \to v} = 0$ on every arc with $d_T(v) \ne d_T(u) - 1$.
 \end{enumerate}
 
-\subsection{Minimal Counterexample to the Weak and Strong Conjectures ($n = 15$)}
+\subsection{Minimal Counterexample to the Weak and Strong Conjectures (\texorpdfstring{$n = 15$}{n = 15})}
 
 \begin{theorem}[Refutation of the Pointwise Weak and Strong Conjectures]
 \label{thm:n15}
@@ -233,17 +233,54 @@ During numerical cross-checking with SciPy 1.12.0 (\texttt{scipy.optimize.milp})
 
 \section{Concluding Remarks: Relation to Recent Extremal Refutations}
 
-While the $n = 15$ and $n = 18$ counterexamples completely refute all pointwise variants of the multi-target pebbling conjecture (assisted or unassisted, static flow or sequential, fixed $k = 3$ or general $k \ge 2$), they address a different mechanism from the strictly weaker \emph{extremal pebbling-number inequality}
+While the $n = 15$ and $n = 18$ counterexamples completely refute all pointwise variants of the multi-target pebbling conjecture (assisted or unassisted, static flow or sequential, fixed $k = 3$ or general $k \ge 2$), they address a different mechanism from the strictly weaker \emph{extremal pebbling-number inequality} \cite{HHH2013,HurlbertSeddiq2024,AlconHurlbert2023,ABBH2026}
 \[
 \pi(G, D) \le \max_{r \in \supp(D)} \pi(G, |D| e_r),
 \]
-where $\pi(G, D)$ denotes the smallest integer $N$ such that \emph{every} configuration $C$ of size $\sum_v C(v) = N$ solves $D$. That extremal conjecture was recently refuted independently in William Lundberg's December 26, 2026 preprint and in the \texttt{1337isnot1337} note.
+where $\pi(G, D)$ denotes the smallest integer $N$ such that \emph{every} configuration $C$ of size $\sum_v C(v) = N$ solves $D$. That extremal conjecture was recently refuted independently by William Lundberg \cite{Lundberg2026} (smallest counterexample: $92$ vertices, $493$ edges, diameter $10$, with Lean~4 verification via \texttt{1337isnot1337}).
 
 Our work takes a \emph{different, structural approach} and contributes three complementary results:
 \begin{enumerate}
-    \item \textbf{Minimal Pointwise Obstruction:} Whereas the extremal refutations require $92$--$914$ vertices and thousands of pebbles, our construction isolates the exact minimal pointwise failure at $15$ vertices, $21$ edges, and $12$ pebbles (alongside smaller rank-2 cut examples down to $n = 10$).
-    \item \textbf{LP Integrality Gap Characterization:} We explicitly identify the Chv\'atal rank-2 lock that defeats all rank-1 cuts and fools standard Linear Programming relaxations (and HiGHS presolve), explaining the underlying matching-conflict mechanism cleanly.
+    \item \textbf{Minimal Pointwise Obstruction:} Whereas the extremal refutation requires $92$ vertices (and infinite families of larger graphs) and $2{,}160$ pebbles, our construction isolates the exact minimal pointwise failure at $15$ vertices, $21$ edges, and $12$ pebbles (alongside smaller rank-2 cut examples down to $n = 10$).
+    \item \textbf{LP Integrality Gap Characterization:} We explicitly identify the Chv\'atal rank-2 lock \cite{Chvatal1973} that defeats all rank-1 cuts and fools standard Linear Programming relaxations (and HiGHS presolve), explaining the underlying matching-conflict mechanism cleanly.
     \item \textbf{Zero-Dependency Lean 4 Kernel Proof:} Our $n = 15$ certificate is verified in pure Lean 4 core (no Mathlib, no \texttt{sorry}, and no multi-agent orchestration overhead).
 \end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{HHH2013}
+D.~S. Herscovici, B.~D. Hester, and G.~H. Hurlbert,
+\emph{$t$-pebbling and extensions},
+Graphs and Combinatorics \textbf{29} (2013), no.~4, 955--975.
+DOI: \href{https://doi.org/10.1007/s00373-012-1152-z}{10.1007/s00373-012-1152-z}.
+
+\bibitem{HurlbertSeddiq2024}
+G.~Hurlbert and E.~Seddiq,
+\emph{On the Target Pebbling Conjecture},
+in \emph{Combinatorics, Graph Theory and Computing}, Springer Proceedings in Mathematics \& Statistics, vol.~448, 2024, pp.~163--176.
+arXiv:\href{https://arxiv.org/abs/2011.10623}{2011.10623}.
+
+\bibitem{AlconHurlbert2023}
+L.~Alc\'on and G.~Hurlbert,
+\emph{Pebbling in powers of paths},
+Discrete Mathematics \textbf{346} (2023), no.~5, 113315.
+
+\bibitem{ABBH2026}
+M.~Adauto, V.~Bardenova, Y.~Bidav, and G.~Hurlbert,
+\emph{Target pebbling in trees},
+Discrete Mathematics \textbf{349} (2026), no.~7, 115029.
+arXiv:\href{https://arxiv.org/abs/2504.10460}{2504.10460}.
+
+\bibitem{Chvatal1973}
+V.~Chv\'atal,
+\emph{Edmonds polytopes and a hierarchy of combinatorial problems},
+Discrete Mathematics \textbf{4} (1973), no.~4, 305--337.
+
+\bibitem{Lundberg2026}
+W.~Lundberg,
+\emph{A counterexample to the target pebbling conjecture},
+preprint, December 26, 2026 (Lean~4 formalization under GitHub handle \texttt{1337isnot1337}, \texttt{target-pebbling-lean4}).
+
+\end{thebibliography}
 
 \end{document}
