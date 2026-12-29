@@ -12,7 +12,10 @@
 Let $G = (V, E)$ be a finite simple undirected graph, $C \in \mathbb{Z}_{\ge 0}^V$ an initial pebble configuration, and $D \in \mathbb{Z}_{\ge 0}^V$ a nonnegative demand vector. Let $\partial_2 \in \{-2, 0, +1\}^{V \times 2E}$ be the pebbling incidence matrix whose column for arc $a = (u \to v)$ has $-2$ at $u$, $+1$ at $v$, and $0$ elsewhere.
 
 Define:
-$$P_D(G, C) = \bigl\{m \in \mathbb{R}_{\ge 0}^{2E} : \partial_2 m \ge D - C\bigr\}, \qquad I_D(G, C) = P_D(G, C) \cap \mathbb{Z}^{2E}.$$
+
+$$
+P_D(G, C) = \{m \in \mathbb{R}_{\ge 0}^{2E} : \partial_2 m \ge D - C\}, \qquad I_D(G, C) = P_D(G, C) \cap \mathbb{Z}^{2E}.
+$$
 
 Fix three distinct targets $T = \{0, 1, 2\} \subseteq V$ with demand $D = e_0 + e_1 + e_2$. For each $r \in T$, let $C_r = C + \sum_{o \in T \setminus \{r\}} e_o$.
 
@@ -27,13 +30,13 @@ Since $\text{Strong} \implies \text{Weak}$, any instance where $C$ sequentially 
 
 Both instances have $T = \{0, 1, 2\}$, $D = e_0 + e_1 + e_2$, $C = 2$ on all $6$ distance-$2$ cells, $C = 0$ on all targets and hubs ($\sum_v C(v) = 12$), and tight potential $\Phi_T(C) = \Phi_T(D) = 3$ where $\Phi_T(v) = 2^{-d_T(v)}$.
 
-### Counterexample 1 — Minimal ($n = 15, |E| = 21$)
+### Counterexample 1 — Minimal ($n = 15$, $\lvert E \rvert = 21$)
 - **Targets:** $0, 1, 2$
 - **Hubs:** $3, 4, 5$ adjacent to $\{0, 2\}$; $6, 7, 8$ adjacent to $\{1\}$
 - **Cells ($C = 2$):** $9, 10, 11, 12, 13, 14$
 - **Matchings:** $M_0 = \{\{9,10\}, \{11,12\}, \{13,14\}\}$, $M_1 = \{\{9,11\}, \{10,13\}, \{12,14\}\}$ (edge-disjoint $6$-cycle)
 
-### Counterexample 2 — Strictly Private Hubs ($n = 18, |E| = 27$)
+### Counterexample 2 — Strictly Private Hubs ($n = 18$, $\lvert E \rvert = 27$)
 No twin targets and no shared hubs:
 - **Targets:** $0, 1, 2$ (pairwise disjoint hub neighborhoods)
 - **Hubs:** $3,4,5 \to 0$ ($M_0$), $6,7,8 \to 1$ ($M_1$), $9,10,11 \to 2$ ($M_2$)
