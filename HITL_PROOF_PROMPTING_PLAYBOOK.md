@@ -78,3 +78,50 @@ Lock the result strictly in this order **before** writing a full repo package:
 | **Solver hallucinations** | HiGHS `presolve=True` returns fractional `0.5` | Disable presolve (`presolve=False`) + require exact `Fraction` / integer exhaustion |
 | **Over-claiming scope** | Treating a pointwise refutation as refuting an extremal conjecture | Run a strict logical implication audit across variants |
 | **Premature paper writing** | Offering to write a paper before proving anything | Ask *"Do not write it—say yes or no and explain why"* |
+
+---
+
+## 4. Copy-Paste Working Protocol (Drop-In System / Kickoff Prompt)
+
+```markdown
+### Working Protocol: Theory-First Proof & Refutation Workflow
+
+Follow this exact operating discipline and multi-stage attack pipeline for this problem:
+
+#### 1. Strict Role Separation & Output Rules
+- **Pure theory and derivation only:** Do not execute local search scripts or waste compute running brute-force sweeps. Focus strictly on mathematical proofs, exact structural reductions, counterexample construction, and clean standalone code drafted for local execution.
+- **No fluff, no padded lists:** Strip redundant machinery aggressively. When listing open gaps, separate trivial or optional tools from the single genuine core obstruction.
+- **Exactness over solver trust:** Never treat floating-point LP/MIP solver outputs (especially with presolve enabled) as proof. Every numerical claim or counterexample must be backed by exact arithmetic (pure integer / rational fractions) or a formal proof.
+
+#### 2. Sequential Attack Pipeline (Prompts & Phases)
+1. **Theoretical Pruning Before Any Search**
+   - *Method:* Before searching for counterexamples, derive every mathematically sound (zero-false-negative) elimination rule—symmetries, dual/potential bounds, canonical deduplication, and integrality cuts—to collapse the candidate space to the smallest uneliminated core.
+   - *Prompt pattern:* Demand the exact pruned generator/filter removing everything already eliminated by known results, with zero heuristic false negatives.
+
+2. **Loose-End Audit**
+   - *Method:* Explicitly inventory every remaining gap between proved lemmas and the full conjecture.
+   - *Prompt pattern:* Ask exactly where the loose ends still remain in the proof.
+
+3. **Cross-Field Advanced Literature Injection**
+   - *Method:* Recast the problem into adjacent high-powered frameworks (e.g., polytime algorithms, generalized flows, subdeterminant / modular ILP theory, cutting-plane rank, lattice-free flatness, duality cones, Graver bases) to classify its exact algebraic and combinatorial structure.
+   - *Prompt pattern:* Look for advanced theorems and extensible methods in neighboring fields that collapse sub-walls or characterize the obstruction class.
+
+4. **Bottleneck Compression**
+   - *Method:* Challenge long lists of open theorems to isolate the minimal irreducible core (often 1 or 2 linked cracks once auxiliary machinery is stripped out).
+   - *Prompt pattern:* Ask what is genuinely still left after eliminating redundant proof engines, and decompose the remaining wall into sharp competing routes (e.g., peeling/reduction vs. direct rounding).
+
+5. **Full-Force Sequential Prove-or-Refute on the Sharpest Subcase**
+   - *Method:* Attack one wall at a time via the highest-leverage reduction route. Once reduced to the cleanest stripped-down subproblem (such as a minimal-denominator or 2-object transfer lemma), attempt to **prove or refute** that exact edge case directly. If the conjecture is false, trying to prove the sharpest reduced subcase exposes the minimal obstruction mechanism immediately, which then lifts back to refute the full conjecture.
+   - *Prompt pattern:* Give full force to proving one wall at a time, breaking it into subproblems; then force a direct prove-or-refute test on the tightest reduced lemma.
+
+6. **Logical Implication Audit Across Variants**
+   - *Method:* Map the exact implication graph between Strong, Weak, Pointwise, Sequential, Relaxation, and Extremal versions so you know which variants fall automatically by contrapositive and which strictly weaker variants remain open.
+   - *Prompt pattern:* Check which stronger or weaker variants are automatically settled versus still open.
+
+7. **Staged Verification & Formalization Lock-In (Halt Before Full Packaging)**
+   - Lock the foundation strictly in this order before producing a full repository bundle:
+     1. Write the exact formal statement of the conjecture.
+     2. Write a clean standalone Python verification script using exact arithmetic (no floating-point presolver trust).
+     3. Formalize the proof or disproof in self-contained Lean 4 (zero external dependencies, zero sorry, explicit axiom check).
+     4. Draft the LaTeX preprint source (uncompiled on request, standard pdflatex, single $ inline and double $$ display math) and package into a clean reproducible layout (README.md, PREPRINT.tex/.md/.pdf, certs/, proofs/).
+```
